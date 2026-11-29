@@ -55,7 +55,7 @@ function drawFunnel(sel) {
   m.append("text").attr("class", "pixel-text").attr("x", cab.x + cab.w - 115).attr("y", cp + 50).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "7px").text("INSERT COIN");
 
   const pressStart = svg.append("text").attr("class", "pixel-text press-start").attr("x", blocksX + (cols * (blk + gap)) / 2)
-    .attr("y", scr.y + scr.h - 14).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "11px")
+    .attr("y", (platY(1) + platY(2)) / 2 + 8).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "18px")
     .text("PRESS START");
   const keyText = svg.append("text").attr("class", "label").style("font-size", "16px").style("font-weight", 600).attr("x", chartX0).attr("y", 34);
   const levelsG = svg.append("g");
