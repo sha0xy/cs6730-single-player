@@ -73,7 +73,6 @@ function drawCard(sel) {
       <a class="game-tile" href="https://store.steampowered.com/app/${id}/" target="_blank" rel="noopener"
          aria-label="${escapeHtml(g.name[i])} on Steam, ${fmt.int(g.reviews[i])} reviews">
         <div class="tile-art">
-          <div class="tile-fallback">${escapeHtml(g.name[i])}</div>
           <img alt="" loading="lazy" src="${steamArt(id, 0)}" data-id="${id}" data-try="0">
           <span class="tile-rank">#${r + 1}</span>
         </div>
@@ -157,8 +156,34 @@ function drawCard(sel) {
     renderTiles();
   }
 
-  card.querySelectorAll("select").forEach((s) => s.addEventListener("change", update));
+  // Step 1: the card sits alone in the middle until all four choices are made.
+  // Step 2: "Build my game" slides it to the left and shows the results.
+  const layout = root.querySelector(".card-layout");
+  const buildBtn = root.querySelector(".build-btn");
+  const hint = document.createElement("p");
+  hint.className = "build-hint";
+  buildBtn.after(hint);
+  function checkReady() {
+    const left = Array.from(card.querySelectorAll("select[data-filter]")).filter((s) => s.selectedIndex === 0).length;
+    buildBtn.disabled = left > 0;
+    hint.textContent = left > 0 ? `Pick ${left} more to build your game. "Any" counts too.` : "Your card is ready!";
+  }
+  buildBtn.addEventListener("click", () => {
+    const before = card.getBoundingClientRect();
+    layout.classList.remove("setup");
+    layout.classList.add("built");
+    update();
+    const after = card.getBoundingClientRect();
+    if (!prefersReducedMotion) {
+      card.animate([
+        { transform: `translate(${before.left - after.left}px, ${before.top - after.top}px)` },
+        { transform: "none" },
+      ], { duration: 600, easing: "cubic-bezier(.2,.8,.2,1)" });
+    }
+  });
+  card.querySelectorAll("select").forEach((s) => s.addEventListener("change", () => { update(); checkReady(); }));
   update();
+  checkReady();
 }
 
 // Each game's header art from its Steam store page.

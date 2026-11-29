@@ -89,4 +89,24 @@
     el.innerHTML = toSvg(ART[names[i % names.length]], colors[i % colors.length]);
     layer.appendChild(el);
   }
+
+  // ---- Title page: three pixel hearts and a typed question ----
+  const lives = document.querySelector(".player-tag .lives");
+  if (lives) lives.innerHTML = toSvg(ART.heart, "#e0412f").repeat(3);
+  const sub = document.querySelector(".subtitle[data-type]");
+  if (sub && !prefersReducedMotion) {
+    const full = sub.dataset.type;
+    sub.setAttribute("aria-label", full);
+    sub.textContent = "";
+    const text = document.createElement("span");
+    text.setAttribute("aria-hidden", "true");
+    const caret = document.createElement("span");
+    caret.className = "caret";
+    sub.append(text, caret);
+    let i = 0;
+    setTimeout(function type() {
+      text.textContent = full.slice(0, ++i);
+      if (i < full.length) setTimeout(type, 38);
+    }, 700);
+  }
 })();

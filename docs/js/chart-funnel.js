@@ -47,13 +47,16 @@ function drawFunnel(sel) {
   m.append("circle").attr("cx", cab.x + 73).attr("cy", cp + 14).attr("r", 10).attr("fill", "#e0412f").attr("stroke", COLORS.ink).attr("stroke-width", 2);
   m.append("circle").attr("cx", cab.x + 150).attr("cy", cp + 28).attr("r", 10).attr("fill", COLORS.blue).attr("stroke", COLORS.ink).attr("stroke-width", 2);
   const startKnob = m.append("g").attr("class", "start-knob").style("cursor", "pointer")
-    .attr("role", "button").attr("tabindex", 0).attr("aria-label", "Play");
+    .attr("role", "button").attr("tabindex", 0).attr("aria-label", "Start");
   startKnob.append("circle").attr("cx", cab.x + 185).attr("cy", cp + 28).attr("r", 10).attr("fill", COLORS.orange).attr("stroke", COLORS.ink).attr("stroke-width", 2);
-  m.append("text").attr("class", "pixel-text").attr("x", cab.x + 185).attr("y", cp + 50).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "7px").text("PLAY");
+  m.append("text").attr("class", "pixel-text").attr("x", cab.x + 185).attr("y", cp + 50).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "7px").text("START");
   m.append("rect").attr("x", cab.x + cab.w - 150).attr("y", cp + 16).attr("width", 70).attr("height", 22).attr("rx", 4).attr("fill", "#111").attr("stroke", "#556").attr("stroke-width", 2);
   m.append("rect").attr("x", cab.x + cab.w - 118).attr("y", cp + 20).attr("width", 6).attr("height", 14).attr("fill", "#e0412f");
   m.append("text").attr("class", "pixel-text").attr("x", cab.x + cab.w - 115).attr("y", cp + 50).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "7px").text("INSERT COIN");
 
+  const pressStart = svg.append("text").attr("class", "pixel-text press-start").attr("x", blocksX + (cols * (blk + gap)) / 2)
+    .attr("y", scr.y + scr.h - 14).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "11px")
+    .text("PRESS START");
   const keyText = svg.append("text").attr("class", "label-muted").attr("x", chartX0).attr("y", 30);
   const levelsG = svg.append("g");
   const ghostG = svg.append("g");
@@ -101,6 +104,7 @@ function drawFunnel(sel) {
   }
 
   function reset() {
+    pressStart.attr("display", null);
     blocksG.selectAll("*").interrupt().remove();
     ghostG.selectAll("*").remove();
     fxG.selectAll("*").interrupt().remove();
@@ -122,6 +126,7 @@ function drawFunnel(sel) {
     if (playing) return;
     playing = true;
     playBtn.disabled = true;
+    pressStart.attr("display", "none");
     const rows = reset();
     await wait(motion(400));
     let blocks = blocksG.selectAll("rect");
@@ -205,5 +210,4 @@ function drawFunnel(sel) {
   startKnob.on("click", play).on("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); play(); } });
   root.querySelectorAll("select").forEach((s) => s.addEventListener("change", () => { if (!playing) reset(); }));
   reset();
-  onFirstView(root, () => { if (!prefersReducedMotion) play(); }, 0.5);
 }

@@ -20,9 +20,17 @@
     <div class="hero-box reveal">
       <p class="kicker">CS 6730 Data Visualization · Team Single Player</p>
       <h1>Crowded or<br>Overlooked?</h1>
-      <p class="subtitle">What kinds of games get attention on Steam?</p>
-      <p class="byline">Eric Shao</p>
-      <button type="button" class="btn start-btn" data-next>Press start ▼</button>
+      <div class="dialog-box">
+        <p class="subtitle" data-type="What kinds of games get attention on Steam?">What kinds of games get attention on Steam?</p>
+        <span class="dialog-arrow" aria-hidden="true">▼</span>
+      </div>
+      <div class="player-tag">
+        <span class="p1">P1</span>
+        <span class="player-name">Eric Shao</span>
+        <span class="lives" aria-hidden="true"></span>
+      </div>
+      <button type="button" class="arcade-btn" data-next><span>▶ Press start</span></button>
+      <p class="hint">or press the ↓ key</p>
     </div>
   </section>
 
@@ -155,7 +163,7 @@
               <label>Price <select data-filter="price"></select></label>
               <label>Tag <select data-filter="tag"></select></label>
               <label>AI disclosure <select data-filter="ai"></select></label>
-              <button type="button" class="btn primary" data-action="play">Play</button>
+              <button type="button" class="btn primary" data-action="play">Start ▶</button>
             </div>
             <div class="chart"></div>
           </figure>
@@ -173,7 +181,7 @@
               <h3>Build a game card</h3>
               <p class="note">Choose a genre, price, tag, and AI use. See well known games like yours and how many reviews games like it get. Click a bar to see the top games in that review range.</p>
             </figcaption>
-            <div class="card-layout">
+            <div class="card-layout setup">
               <div class="game-card">
                 <div class="card-art" aria-hidden="true"></div>
                 <label>Genre <select data-filter="genre"></select></label>
@@ -181,6 +189,7 @@
                 <label>Tag <select data-filter="tag"></select></label>
                 <label>AI disclosure <select data-filter="ai"></select></label>
                 <p class="match-count"></p>
+                <button type="button" class="arcade-btn small build-btn" disabled><span>Build my game</span></button>
               </div>
               <div class="card-results">
                 <h4 class="games-title">Games matching your card</h4>

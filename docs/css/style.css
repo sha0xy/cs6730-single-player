@@ -89,10 +89,56 @@ body[data-page="s-credits"] .bg-icon { opacity: 0.35; }
   color: var(--accent);
   text-shadow: 4px 4px 0 var(--orange);
 }
-.subtitle { font-size: clamp(18px, 2.4vw, 26px); margin: 28px 0 0; color: var(--ink); font-weight: 600; }
-.byline { margin: 8px 0 36px; color: var(--ink-2); }
-.start-btn { font-family: var(--pixel); font-size: 13px; padding: 14px 22px; animation: blink 1.6s steps(2) infinite; }
-@keyframes blink { 50% { opacity: 0.55; } }
+/* RPG style dialog box for the question */
+.dialog-box {
+  position: relative;
+  margin: 36px auto 0;
+  max-width: 760px;
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 7px var(--accent), 6px 6px 0 var(--ink);
+  padding: 22px 28px 26px;
+}
+.subtitle { font-family: var(--pixel); font-size: clamp(12px, 1.35vw, 17px); line-height: 1.9; margin: 0; color: var(--ink); text-align: left; min-height: 1.9em; }
+.subtitle .caret { display: inline-block; width: 0.6em; height: 1em; margin-left: 4px; background: var(--orange); vertical-align: -2px; animation: blink 0.9s steps(2) infinite; }
+.dialog-arrow { position: absolute; right: 16px; bottom: 6px; font-size: 14px; color: var(--orange); animation: nudge-y 1s ease-in-out infinite; }
+@keyframes nudge-y { 50% { transform: translateY(3px); } }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Player tag with pixel hearts for lives */
+.player-tag { display: inline-flex; align-items: center; gap: 12px; margin: 28px 0 30px; font-family: var(--pixel); font-size: 12px; }
+.player-tag .p1 { background: var(--accent); color: #fff; padding: 6px 8px; border: 3px solid var(--ink); border-radius: 4px; }
+.player-tag .player-name { color: var(--ink); letter-spacing: 0.04em; }
+.player-tag .lives { display: inline-flex; gap: 4px; }
+.player-tag .lives svg { width: 16px; height: 16px; display: block; }
+
+/* Chunky arcade button that presses down */
+.arcade-btn {
+  font-family: var(--pixel);
+  font-size: 15px;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--orange);
+  border: 4px solid var(--ink);
+  border-radius: 10px;
+  padding: 18px 30px;
+  cursor: pointer;
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18), 0 8px 0 var(--ink);
+  transform: translateY(0);
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+}
+.arcade-btn span { display: inline-block; animation: blink-soft 1.4s steps(2) infinite; }
+.arcade-btn:hover { background: #ff8446; }
+.arcade-btn:active { transform: translateY(8px); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 0 0 var(--ink); }
+.arcade-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.arcade-btn:disabled { background: #c9c3b8; cursor: not-allowed; }
+.arcade-btn:disabled span { animation: none; }
+.arcade-btn.small { font-size: 11px; padding: 12px 16px; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.18), 0 5px 0 var(--ink); }
+.arcade-btn.small:active { transform: translateY(5px); box-shadow: 0 0 0 var(--ink); }
+@keyframes blink-soft { 50% { opacity: 0.55; } }
+.hint { margin: 18px 0 0; font-size: 13px; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { .arcade-btn span, .subtitle .caret, .dialog-arrow { animation: none; } }
 
 /* ===== Part intro pages ===== */
 .intro, .credits { justify-items: center; }
@@ -348,3 +394,18 @@ select {
 /* Pixel font inside charts */
 .pixel-text { font-family: var(--pixel); }
 .chart .start-knob:focus-visible circle { stroke: var(--orange); stroke-width: 4; }
+
+/* ===== Game card: build first, then results ===== */
+.card-layout.setup { grid-template-columns: 1fr; justify-items: center; }
+.card-layout.setup .game-card { width: 340px; }
+.card-layout.setup .card-results { display: none; }
+.card-layout.built .card-results { animation: results-in 0.6s ease 0.25s both; }
+@keyframes results-in { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+.build-btn { margin-top: 6px; }
+.build-hint { margin: 0; font-size: 13px; color: var(--ink-2); text-align: center; }
+.card-layout.built .build-btn, .card-layout.built .build-hint { display: none; }
+@media (prefers-reduced-motion: reduce) { .card-layout.built .card-results { animation: none; } }
+.press-start { animation: blink 1.2s steps(2) infinite; }
+@media (prefers-reduced-motion: reduce) { .press-start { animation: none; } }
+.hero-box .player-tag { display: flex; justify-content: center; width: fit-content; margin: 28px auto 34px; }
+.hero-box .arcade-btn { display: block; margin: 0 auto; }
