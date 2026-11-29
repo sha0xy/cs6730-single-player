@@ -6,7 +6,8 @@ function drawTags(sel) {
   const svg = makeSvg(sel + " .chart", W, H);
   svg.attr("aria-label", `Packed bubble chart of standout tags, sized by the share of top 1% games with each tag. Largest: ${[...d.tags].sort((a, b) => b.pct_top - a.pct_top).slice(0, 4).map((t) => t.tag).join(", ")}.`);
 
-  const root = d3.hierarchy({ children: d.tags }).sum((t) => t.pct_top);
+  // Sort biggest first, so the largest bubbles sit in the middle of the pack.
+  const root = d3.hierarchy({ children: d.tags }).sum((t) => t.pct_top).sort((a, b) => b.value - a.value);
   d3.pack().size([W, H]).padding(4)(root);
   const color = d3.scaleLinear().domain(d3.extent(d.tags, (t) => t.pct_top)).range(["#9ec2ef", "#1b56a6"]);
 
