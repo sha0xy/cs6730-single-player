@@ -381,7 +381,7 @@ select {
 .slide.wide .slide-text .placeholder { margin: 0; }
 #chart-funnel .chart svg { max-height: calc(100vh - 330px); }
 #chart-race .chart svg { max-height: 56vh; }
-#chart-card .card-results .chart svg { max-height: 36vh; }
+#chart-card .card-results .chart svg { max-height: calc(100vh - 340px); }
 #chart-card .game-list { margin-bottom: 14px; }
 #chart-card .game-card { gap: 8px; }
 #chart-card .card-art { height: 90px; }
@@ -479,3 +479,32 @@ select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 .match-count { font-size: 13px; }
 .story { margin: 0; font-size: 16px; line-height: 1.65; }
 .intro-box .story { font-size: 18px; }
+
+/* Race result keeps its space, so the page height never jumps */
+.takeaway[hidden] { display: block; visibility: hidden; }
+
+/* Game card results: chart in the middle, top 4 games as 2 x 2 on the right */
+.card-layout.built { grid-template-columns: 260px minmax(0, 1fr) minmax(300px, 400px); gap: 24px; align-items: start; }
+.card-layout.built .card-results { display: contents; }
+.card-results .games-title { grid-column: 3; grid-row: 1; }
+.card-results .game-list { grid-column: 3; grid-row: 2; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
+.card-results h4:not(.games-title) { grid-column: 2; grid-row: 1; }
+.card-results .chart { grid-column: 2; grid-row: 2; margin-top: 0; }
+.card-layout.built .game-card { grid-column: 1; grid-row: 1 / span 2; }
+.card-results h4 { margin: 0; align-self: end; font-family: var(--pixel); font-size: 10px; line-height: 1.6; color: var(--accent); }
+.card-layout.built .card-results .games-title, .card-layout.built .card-results h4, .card-layout.built .game-list, .card-layout.built .card-results .chart { animation: results-in 0.6s ease 0.25s both; }
+.game-list .tile-body { padding: 8px 10px 10px; gap: 6px; }
+.game-list .tile-name { font-size: 13px; }
+.game-list .badge { font-size: 11px; padding: 1px 6px; }
+.game-list .tile-link { font-size: 12px; }
+@media (max-width: 1100px) {
+  .card-layout.built { grid-template-columns: 240px 1fr; }
+  .card-results .games-title, .card-results .game-list { grid-column: 2; }
+  .card-results .games-title { grid-row: 3; }
+  .card-results .game-list { grid-row: 4; }
+}
+
+/* Story text as RPG dialog: pixel type */
+.story { font-family: var(--pixel); font-size: 11px; line-height: 2.1; letter-spacing: 0.01em; color: var(--ink); }
+.intro-box .story { font-size: 13px; line-height: 2.1; }
+.story .caret { display: inline-block; width: 0.6em; height: 1em; margin-left: 3px; background: var(--orange); vertical-align: -2px; animation: blink 0.9s steps(2) infinite; }

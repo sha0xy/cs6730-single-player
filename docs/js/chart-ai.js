@@ -25,7 +25,10 @@ function drawAi(sel) {
     .attr("x", (r) => x(r.date) - 6).attr("width", 12).attr("y", m.top).attr("height", H - m.top - m.bottom).attr("fill", "transparent");
   withTooltip(hits, (r) => `<strong>${d3.timeFormat("%B %Y")(r.date)}</strong>${fmt.pct1(r.share)} of ${fmt.int(r.games)} new games disclosed AI`);
   const lastM = months.at(-1);
-  a.append("text").attr("class", "value-label").attr("x", x(lastM.date)).attr("y", y(lastM.share) - 10).attr("text-anchor", "end").text(fmt.pct(lastM.share));
+  // Label the latest month above the line, clear of the last few points.
+  const peak = d3.max(months.slice(-4), (r) => r.share);
+  a.append("text").attr("class", "value-label").attr("x", x(lastM.date) - 4).attr("y", y(peak) - 18).attr("text-anchor", "end")
+    .text(`${fmt.pct(lastM.share)} in ${d3.timeFormat("%b %Y")(lastM.date)}`);
 
   // Right: grouped bars
   const b = makeSvg(sel + " .chart-right", W, H);

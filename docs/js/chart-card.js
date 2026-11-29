@@ -28,7 +28,7 @@ function drawCard(sel) {
   const g = GAMES.raw;
   GAMES.fillSelects(card, {}, true);
 
-  const W = 640, H = 300, m = { top: 30, right: 10, bottom: 48, left: 48 };
+  const W = 560, H = 420, m = { top: 30, right: 10, bottom: 48, left: 52 };
   const svg = makeSvg(sel + " .chart", W, H);
   svg.attr("aria-label", "Bar chart of how many matching games are in each review range");
   const x = d3.scaleBand().domain(GAMES.binLabels).range([m.left, W - m.right]).padding(0.25);

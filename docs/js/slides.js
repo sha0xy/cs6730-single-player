@@ -5,6 +5,35 @@
   const slides = Array.from(document.querySelectorAll(".slide"));
   const nav = document.querySelector(".dots");
 
+  // ---- Story text types itself out like game dialog (first visit only) ----
+  // The full text keeps its space from the start, so nothing moves.
+  function typeStory(slide) {
+    if (prefersReducedMotion) return;
+    slide.querySelectorAll(".story").forEach((p) => {
+      const full = p.textContent;
+      p.setAttribute("aria-label", full);
+      p.innerHTML = "";
+      const typed = document.createElement("span");
+      const caret = document.createElement("span");
+      const rest = document.createElement("span");
+      typed.setAttribute("aria-hidden", "true");
+      rest.setAttribute("aria-hidden", "true");
+      caret.className = "caret";
+      rest.style.visibility = "hidden";
+      rest.textContent = full;
+      p.append(typed, caret, rest);
+      let i = 0;
+      const step = () => {
+        i = Math.min(full.length, i + 2);
+        typed.textContent = full.slice(0, i);
+        rest.textContent = full.slice(i);
+        if (i < full.length) setTimeout(step, 16);
+        else setTimeout(() => caret.remove(), 1600);
+      };
+      setTimeout(step, 450);
+    });
+  }
+
   // ---- Dot navigation ----
   const dots = slides.map((s, i) => {
     const b = document.createElement("button");
@@ -42,6 +71,7 @@
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
       const i = slides.indexOf(e.target);
+      if (!e.target.classList.contains("seen")) typeStory(e.target);
       e.target.classList.add("active", "seen");
       current = i;
       dots.forEach((d, j) => d.classList.toggle("on", j === i));

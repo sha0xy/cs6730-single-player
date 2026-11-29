@@ -38,11 +38,12 @@ function drawTags(sel) {
     const startY = -((lines.length - 1) * size * 1.1) / 2 - size * 0.45;
     lines.forEach((l, i) => g.append("text").attr("text-anchor", "middle").attr("fill", "#fff")
       .style("font-size", `${size}px`).style("font-weight", 600).attr("y", startY + i * size * 1.1).attr("dy", "0.35em").text(l));
-    g.append("text").attr("text-anchor", "middle").attr("fill", "#fff")
-      .style("font-size", `${Math.min(13, Math.max(9, n.r / 4.5))}px`)
-      .attr("y", startY + lines.length * size * 1.1 + 2).attr("dy", "0.35em").text(`${n.data.lift}×`);
+    const pSize = Math.min(14, Math.max(9, n.r / 4.2));
+    g.append("text").attr("text-anchor", "middle").attr("fill", "#fff").style("font-weight", 700)
+      .style("font-size", `${pSize}px`)
+      .attr("y", startY + lines.length * size * 1.1 + 3).attr("dy", "0.35em").text(`${fmt.pct(n.data.pct_top)} vs ${fmt.pct(n.data.pct_all)}`);
   });
-  withTooltip(nodes, (n) => `<strong>${n.data.tag}</strong>${n.data.lift}× more common in the top 1%<br>${fmt.pct1(n.data.pct_top)} of top 1% games vs ${fmt.pct1(n.data.pct_all)} of all games<br>${fmt.int(n.data.games)} games have this tag`);
+  withTooltip(nodes, (n) => `<strong>${n.data.tag}</strong>${fmt.pct1(n.data.pct_top)} of top 1% games have it<br>${fmt.pct1(n.data.pct_all)} of all games have it<br>${fmt.int(n.data.games)} games have this tag`);
 
   onFirstView(document.querySelector(sel), () => {
     circles.transition().duration(motion(700)).delay((n, i) => motion(i * 25)).attr("r", (n) => n.r);
