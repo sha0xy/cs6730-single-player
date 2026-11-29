@@ -57,7 +57,7 @@ function drawFunnel(sel) {
   const pressStart = svg.append("text").attr("class", "pixel-text press-start").attr("x", blocksX + (cols * (blk + gap)) / 2)
     .attr("y", scr.y + scr.h - 14).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "11px")
     .text("PRESS START");
-  const keyText = svg.append("text").attr("class", "label-muted").attr("x", chartX0).attr("y", 30);
+  const keyText = svg.append("text").attr("class", "label").style("font-size", "16px").style("font-weight", 600).attr("x", chartX0).attr("y", 34);
   const levelsG = svg.append("g");
   const ghostG = svg.append("g");
   const blocksG = svg.append("g");

@@ -41,7 +41,7 @@ function drawTags(sel) {
     const pSize = Math.min(14, Math.max(9, n.r / 4.2));
     g.append("text").attr("text-anchor", "middle").attr("fill", "#fff").style("font-weight", 700)
       .style("font-size", `${pSize}px`)
-      .attr("y", startY + lines.length * size * 1.1 + 3).attr("dy", "0.35em").text(`${fmt.pct(n.data.pct_top)} vs ${fmt.pct(n.data.pct_all)}`);
+      .attr("y", startY + lines.length * size * 1.1 + 3).attr("dy", "0.35em").text(fmt.pct(n.data.pct_top));
   });
   withTooltip(nodes, (n) => `<strong>${n.data.tag}</strong>${fmt.pct1(n.data.pct_top)} of top 1% games have it<br>${fmt.pct1(n.data.pct_all)} of all games have it<br>${fmt.int(n.data.games)} games have this tag`);
 

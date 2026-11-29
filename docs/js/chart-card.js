@@ -28,11 +28,14 @@ function drawCard(sel) {
   const g = GAMES.raw;
   GAMES.fillSelects(card, {}, true);
 
-  const W = 560, H = 420, m = { top: 30, right: 10, bottom: 48, left: 52 };
+  const W = 560, H = 440, m = { top: 48, right: 10, bottom: 48, left: 52 };
   const svg = makeSvg(sel + " .chart", W, H);
   svg.attr("aria-label", "Bar chart of how many matching games are in each review range");
   const x = d3.scaleBand().domain(GAMES.binLabels).range([m.left, W - m.right]).padding(0.25);
   const y = d3.scaleLinear().domain([0, 100]).range([H - m.bottom, m.top]);
+  // Chart title inside the drawing, so it lines up with the plot.
+  svg.append("text").attr("class", "pixel-text").attr("x", 0).attr("y", 14).attr("fill", COLORS.accent || "#1b4f8a")
+    .style("font-size", "11px").text("How many reviews games like this get");
   const gridG = svg.append("g").attr("class", "grid").attr("transform", `translate(${m.left},0)`);
   const yAxisG = svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`);
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).tickSizeOuter(0));
