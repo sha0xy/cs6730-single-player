@@ -306,8 +306,7 @@ select {
 .game-tile:hover, .game-tile:focus-visible { transform: translate(-2px, -3px) rotate(-0.6deg); box-shadow: 7px 8px 0 var(--orange); }
 .tile-art { position: relative; aspect-ratio: 460 / 215; background: linear-gradient(135deg, #dce9fb, #fde3d6); border-bottom: 3px solid var(--ink); }
 .tile-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tile-art .tile-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--accent); }
-.tile-art .tile-fallback svg { width: 46%; height: 80%; }
+.tile-art .tile-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; text-align: center; font-weight: 700; color: var(--accent); }
 .tile-rank {
   position: absolute;
   top: 6px;
@@ -332,9 +331,20 @@ select {
 .slide.wide { gap: 18px; padding-top: 40px; }
 .slide.wide .slide-text h2 { margin: 8px 0 8px; }
 .slide.wide .slide-text .placeholder { margin: 0; }
-#chart-funnel .chart svg { max-height: 54vh; }
+#chart-funnel .chart svg { max-height: 58vh; }
 #chart-race .chart svg { max-height: 56vh; }
 #chart-card .card-results .chart svg { max-height: 30vh; }
 #chart-card .game-list { margin-bottom: 14px; }
 #chart-card .game-card { gap: 8px; }
 #chart-card .card-art { height: 90px; }
+
+/* Nudge people to pick: unpicked selects glow until chosen. */
+.game-card select.unset { border: 2px dashed var(--orange); color: #b6501d; font-weight: 600; animation: glow 1.8s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 4px rgba(244, 114, 48, 0.18); } }
+@media (prefers-reduced-motion: reduce) { .game-card select.unset { animation: none; } }
+.card-art .card-title small { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.card-art.unset svg { color: var(--orange); }
+
+/* Pixel font inside charts */
+.pixel-text { font-family: var(--pixel); }
+.chart .start-knob:focus-visible circle { stroke: var(--orange); stroke-width: 4; }

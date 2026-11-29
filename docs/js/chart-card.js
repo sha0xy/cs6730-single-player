@@ -4,6 +4,7 @@
 
 // Simple original avatar icons, one per genre, drawn in a 100 x 100 box.
 const GENRE_AVATARS = {
+  Mystery: '<rect x="22" y="12" width="56" height="76" rx="8"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="700" fill="#fff" font-family="Inter, Arial, sans-serif">?</text>',
   Any: '<rect x="18" y="36" width="64" height="34" rx="17"/><circle cx="36" cy="53" r="4" fill="#fff"/><rect x="31" y="51" width="10" height="4" fill="#fff"/><rect x="34" y="48" width="4" height="10" fill="#fff"/><circle cx="62" cy="50" r="3.5" fill="#fff"/><circle cx="70" cy="57" r="3.5" fill="#fff"/>',
   Action: '<path d="M25 75 L68 32 L74 26 L76 24 L74 32 L31 81 Z"/><rect x="20" y="70" width="16" height="6" rx="2" transform="rotate(45 28 73)"/><path d="M75 75 L32 32 L26 26 L24 24 L26 32 L69 81 Z" opacity="0.7"/>',
   Adventure: '<path d="M10 80 L38 38 L52 58 L62 46 L90 80 Z"/><rect x="61" y="18" width="3" height="30"/><path d="M64 18 L80 23 L64 29 Z"/>',
@@ -25,7 +26,7 @@ function drawCard(sel) {
   const listTitle = root.querySelector(".games-title");
   const countEl = root.querySelector(".match-count");
   const g = GAMES.raw;
-  GAMES.fillSelects(card, { genre: "Action", price: "$10–29.99", tag: "Co-op", ai: "No" });
+  GAMES.fillSelects(card, {}, true);
 
   const allPct = GAMES.binCounts(d3.range(GAMES.n)).map((c) => (c / GAMES.n) * 100);
   const W = 640, H = 300, m = { top: 30, right: 10, bottom: 48, left: 48 };
@@ -56,7 +57,7 @@ function drawCard(sel) {
     pool.sort((a, b) => g.reviews[b] - g.reviews[a]);
     const top = pool.slice(0, 4);
     listTitle.textContent = picked === null
-      ? "Most reviewed games matching your card"
+      ? (sels => sels.some((x) => x.selectedIndex > 0))(Array.from(card.querySelectorAll("select[data-filter]"))) ? "Most reviewed games matching your card" : "Most reviewed games on Steam (pick options to narrow it down)"
       : `Most reviewed games with ${GAMES.binLabels[picked]} reviews (click the bar again to clear)`;
     if (!top.length) {
       const why = idx.length === 0 ? "No games match this card yet. Try setting a filter to Any."
@@ -65,7 +66,6 @@ function drawCard(sel) {
       list.innerHTML = `<p class="label-muted">${why}</p>`;
       return;
     }
-    const genreIcon = GENRE_AVATARS[GAMES.readSelects(card).genre] || GENRE_AVATARS.Any;
     list.innerHTML = top.map((i, r) => {
       const id = g.app_id[i];
       const price = g.price[i] >= 0 ? g.price_bands[g.price[i]] : "Price unknown";
@@ -73,7 +73,7 @@ function drawCard(sel) {
       <a class="game-tile" href="https://store.steampowered.com/app/${id}/" target="_blank" rel="noopener"
          aria-label="${escapeHtml(g.name[i])} on Steam, ${fmt.int(g.reviews[i])} reviews">
         <div class="tile-art">
-          <div class="tile-fallback"><svg viewBox="0 0 100 100" fill="currentColor">${genreIcon}</svg></div>
+          <div class="tile-fallback">${escapeHtml(g.name[i])}</div>
           <img alt="" loading="lazy" src="${steamArt(id, 0)}" data-id="${id}" data-try="0">
           <span class="tile-rank">#${r + 1}</span>
         </div>
@@ -134,12 +134,22 @@ function drawCard(sel) {
 
   function update() {
     const f = GAMES.readSelects(card);
-    art.innerHTML = `<svg viewBox="0 0 100 100" fill="currentColor">${GENRE_AVATARS[f.genre] || GENRE_AVATARS.Any}</svg>
-      <span class="card-title">${f.genre === "Any" ? "Any genre" : f.genre}</span>`;
+    const sels = Array.from(card.querySelectorAll("select[data-filter]"));
+    sels.forEach((s) => s.classList.toggle("unset", s.selectedIndex === 0));
+    const chosen = sels.filter((s) => s.selectedIndex > 0).length;
+    const genreSel = card.querySelector('select[data-filter="genre"]');
+    const genreUnset = genreSel.selectedIndex === 0;
+    const icon = genreUnset ? GENRE_AVATARS.Mystery : (GENRE_AVATARS[f.genre] || GENRE_AVATARS.Any);
+    const title = genreUnset ? "Your game" : f.genre === "Any" ? "Any genre" : f.genre;
+    art.innerHTML = `<svg viewBox="0 0 100 100" fill="currentColor">${icon}</svg>
+      <span class="card-title">${title}<small>${chosen} of 4 picked</small></span>`;
+    art.classList.toggle("unset", genreUnset);
     idx = d3.range(GAMES.n);
     ["genre", "price", "tag", "ai"].forEach((k) => { const t = GAMES.test(k, f[k]); if (t) idx = idx.filter(t); });
     const med = idx.length ? d3.median(idx, (i) => g.reviews[i]) : 0;
-    countEl.innerHTML = idx.length
+    countEl.innerHTML = chosen === 0
+      ? `Showing all <strong>${fmt.int(idx.length)}</strong> games. Pick a genre, price, tag, and AI use to build your card.`
+      : idx.length
       ? `<strong>${fmt.int(idx.length)}</strong> games match (${fmt.pct1((idx.length / GAMES.n) * 100)} of all). The median one has <strong>${fmt.num(med)}</strong> reviews.`
       : "No games match this card.";
     picked = null;

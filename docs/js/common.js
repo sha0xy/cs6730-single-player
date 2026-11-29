@@ -94,17 +94,28 @@ const GAMES = (() => {
     binLabels: g.review_bins,
     // Returns a test for one filter, or null when the value is "Any".
     test(kind, value) { return value === "Any" ? null : tests[kind](value); },
-    fillSelects(root, defaults) {
+    // defaults: preset values. With prompt: true, each list starts with a
+    // "Choose ..." line (it works like Any) so people are nudged to pick.
+    fillSelects(root, defaults = {}, prompt = false) {
       const lists = {
         genre: ["Any", ...g.genres],
         price: ["Any", ...g.price_bands],
         tag: ["Any", ...tagOnly],
         ai: ["Any", "No", "Yes"],
       };
+      const ask = { genre: "Choose a genre", price: "Choose a price", tag: "Choose a tag", ai: "Choose AI use" };
+      const anyName = { genre: "Any genre", price: "Any price", tag: "Any tag", ai: "Either" };
+      const aiName = { No: "No AI", Yes: "Uses AI" };
       root.querySelectorAll("select[data-filter]").forEach((s) => {
         const kind = s.dataset.filter;
-        s.innerHTML = lists[kind].map((v) => `<option>${v}</option>`).join("");
-        s.value = defaults[kind] ?? "Any";
+        const opts = lists[kind].map((v) => {
+          const text = v === "Any" ? (prompt ? anyName[kind] : "Any") : kind === "ai" && prompt ? aiName[v] : v;
+          return `<option value="${v}">${text}</option>`;
+        });
+        if (prompt) opts.unshift(`<option value="Any" data-prompt>${ask[kind]}</option>`);
+        s.innerHTML = opts.join("");
+        if (defaults[kind]) s.value = defaults[kind];
+        else s.selectedIndex = 0;
       });
     },
     readSelects(root) {
