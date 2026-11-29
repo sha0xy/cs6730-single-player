@@ -18,10 +18,24 @@
   });
 
   let current = 0;
+  // The page whose top is closest to the top of the window.
+  const nearest = () => {
+    let best = 0, dist = Infinity;
+    slides.forEach((s, i) => {
+      const dd = Math.abs(s.getBoundingClientRect().top);
+      if (dd < dist) { dist = dd; best = i; }
+    });
+    return best;
+  };
+  let target = null, targetTimer = null;
   function go(i) {
     const k = Math.max(0, Math.min(slides.length - 1, i));
-    slides[k].scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+    target = k;
+    clearTimeout(targetTimer);
+    targetTimer = setTimeout(() => { target = null; }, 900);
+    window.scrollTo({ top: slides[k].offsetTop, behavior: prefersReducedMotion ? "auto" : "smooth" });
   }
+  const here = () => (target !== null ? target : nearest());
 
   // A page becomes active when most of it is on screen.
   const io = new IntersectionObserver((entries) => {
@@ -50,12 +64,40 @@
   document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => go(1)));
   document.querySelectorAll("[data-top]").forEach((b) => b.addEventListener("click", () => go(0)));
 
-  // Arrow keys and Page Up / Down jump a page, unless a form control has focus.
+  // One press of the down or up arrow (or Page Down / Up, or Space) moves
+  // exactly one page. Skipped only while typing in or choosing from a form field.
   document.addEventListener("keydown", (e) => {
-    if (e.target.closest("select, input, textarea, button, a, [role=button]")) return;
-    if (["ArrowDown", "PageDown"].includes(e.key)) { e.preventDefault(); go(current + 1); }
-    if (["ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); go(current - 1); }
+    if (e.target.closest("select, input, textarea")) return;
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    const down = ["ArrowDown", "PageDown"].includes(e.key) || (e.key === " " && !e.target.closest("button, a, [role=button]"));
+    const up = ["ArrowUp", "PageUp"].includes(e.key);
+    if (!down && !up) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    go(here() + (down ? 1 : -1));
   });
+
+  // ---- Fit every page in the window ----
+  // If a page is taller than the window, shrink its content evenly until it
+  // fits, so each page always fills exactly one screen.
+  function fit() {
+    slides.forEach((s) => {
+      const parts = s.querySelectorAll(":scope > .slide-text, :scope > .slide-panel, :scope > .intro-box, :scope > .hero-box");
+      parts.forEach((p) => { p.style.zoom = ""; });
+      let z = 1;
+      for (let k = 0; k < 4; k++) {
+        const ratio = window.innerHeight / s.scrollHeight;
+        if (ratio >= 0.995) break;
+        z = Math.max(0.55, z * ratio * 0.99);
+        parts.forEach((p) => { p.style.zoom = z; });
+      }
+    });
+  }
+  window.fitSlides = fit;
+  let fitTimer;
+  window.addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fit, 120); });
+  window.addEventListener("load", fit);
+  if (document.fonts) document.fonts.ready.then(fit);
 
   // ---- Floating pixel icons (original art, 8 x 8 pixel grids) ----
   const ART = {

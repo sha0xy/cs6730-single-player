@@ -16,3 +16,5 @@ charts.forEach(([sel, draw]) => {
     console.error(`Could not draw ${sel}`, err);
   }
 });
+
+if (window.fitSlides) window.fitSlides();

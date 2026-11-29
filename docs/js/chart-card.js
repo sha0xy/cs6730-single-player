@@ -28,24 +28,16 @@ function drawCard(sel) {
   const g = GAMES.raw;
   GAMES.fillSelects(card, {}, true);
 
-  const allPct = GAMES.binCounts(d3.range(GAMES.n)).map((c) => (c / GAMES.n) * 100);
   const W = 640, H = 300, m = { top: 30, right: 10, bottom: 48, left: 48 };
   const svg = makeSvg(sel + " .chart", W, H);
-  svg.attr("aria-label", "Bar chart of the share of matching games in each review range, compared with all games");
+  svg.attr("aria-label", "Bar chart of how many matching games are in each review range");
   const x = d3.scaleBand().domain(GAMES.binLabels).range([m.left, W - m.right]).padding(0.25);
   const y = d3.scaleLinear().domain([0, 100]).range([H - m.bottom, m.top]);
   const gridG = svg.append("g").attr("class", "grid").attr("transform", `translate(${m.left},0)`);
   const yAxisG = svg.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`);
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.bottom})`).call(d3.axisBottom(x).tickSizeOuter(0));
   svg.append("text").attr("class", "axis-title").attr("x", (m.left + W - m.right) / 2).attr("y", H - 10).attr("text-anchor", "middle").text("Number of reviews");
-  svg.append("text").attr("class", "axis-title").attr("transform", "rotate(-90)").attr("x", -(H - m.bottom + m.top) / 2).attr("y", 14).attr("text-anchor", "middle").text("Share of games");
-  const lg = svg.append("g").attr("transform", `translate(${W - m.right - 260},6)`);
-  [["Games like yours", COLORS.blue], ["All games", COLORS.gray]].forEach(([t, c], i) => {
-    const row = lg.append("g").attr("transform", `translate(${i * 150},0)`);
-    row.append("rect").attr("width", 12).attr("height", 12).attr("rx", 2).attr("fill", c);
-    row.append("text").attr("class", "label-muted").attr("x", 18).attr("y", 10).text(t);
-  });
-  const sub = d3.scaleBand().domain(["mine", "all"]).range([0, x.bandwidth()]).padding(0.08);
+  svg.append("text").attr("class", "axis-title").attr("transform", "rotate(-90)").attr("x", -(H - m.bottom + m.top) / 2).attr("y", 14).attr("text-anchor", "middle").text("Number of games");
   const barsG = svg.append("g");
 
   let idx = [];
@@ -98,34 +90,31 @@ function drawCard(sel) {
   }
 
   function renderBars() {
+    // Bars show the actual number of matching games in each review range.
     const counts = GAMES.binCounts(idx);
-    const pct = counts.map((c) => (idx.length ? (c / idx.length) * 100 : 0));
-    const rows = GAMES.binLabels.map((b, k) => ({ k, b, mine: pct[k], all: allPct[k], n: counts[k] }));
-    const ymax = Math.min(100, Math.max(10, d3.max(rows, (r) => Math.max(r.mine, r.all)) * 1.2));
-    y.domain([0, ymax]).nice();
+    const rows = GAMES.binLabels.map((b, k) => ({ k, b, n: counts[k], pct: idx.length ? (counts[k] / idx.length) * 100 : 0 }));
+    y.domain([0, Math.max(5, d3.max(rows, (r) => r.n) * 1.15)]).nice();
     gridG.call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(""));
-    yAxisG.call(d3.axisLeft(y).ticks(5).tickFormat((v) => `${v}%`));
+    yAxisG.call(d3.axisLeft(y).ticks(5).tickFormat(d3.format("~s")));
     const t = svg.transition().duration(motion(500));
+    const bw = Math.min(x.bandwidth(), 90);
     const grp = barsG.selectAll("g.bin").data(rows, (r) => r.b).join((enter) => {
       const e = enter.append("g").attr("class", "bin").style("cursor", "pointer");
       e.append("rect").attr("class", "hit").attr("fill", "transparent");
-      e.append("rect").attr("class", "mine").attr("rx", 3).attr("fill", COLORS.blue);
-      e.append("rect").attr("class", "all").attr("rx", 3).attr("fill", COLORS.gray);
-      e.append("text").attr("class", "value-label").attr("text-anchor", "middle");
+      e.append("rect").attr("class", "mine").attr("rx", 3).attr("fill", COLORS.blue).attr("y", y(0)).attr("height", 0);
+      e.append("text").attr("class", "value-label").attr("text-anchor", "middle").attr("y", y(0) - 5);
       return e;
     });
     grp.attr("transform", (r) => `translate(${x(r.b)},0)`)
       .attr("tabindex", 0).attr("role", "button")
-      .attr("aria-label", (r) => `${r.b} reviews: ${fmt.pct(r.mine)} of matching games. Show these games.`)
+      .attr("aria-label", (r) => `${r.b} reviews: ${fmt.int(r.n)} games. Show these games.`)
       .attr("opacity", (r) => (picked === null || picked === r.k ? 1 : 0.35));
     grp.select(".hit").attr("x", -6).attr("width", x.bandwidth() + 12).attr("y", m.top).attr("height", H - m.top - m.bottom);
-    grp.select(".mine").attr("x", sub("mine")).attr("width", sub.bandwidth()).transition(t)
-      .attr("y", (r) => y(r.mine)).attr("height", (r) => y(0) - y(r.mine));
-    grp.select(".all").attr("x", sub("all")).attr("width", sub.bandwidth()).transition(t)
-      .attr("y", (r) => y(r.all)).attr("height", (r) => y(0) - y(r.all));
-    grp.select("text").attr("x", sub("mine") + sub.bandwidth() / 2).text((r) => fmt.pct(r.mine))
-      .transition(t).attr("y", (r) => y(r.mine) - 5);
-    withTooltip(grp, (r) => `<strong>${r.b} reviews</strong>${fmt.pct1(r.mine)} of games like yours (${fmt.int(r.n)})<br>${fmt.pct1(r.all)} of all games`);
+    grp.select(".mine").attr("x", (x.bandwidth() - bw) / 2).attr("width", bw).transition(t)
+      .attr("y", (r) => y(r.n)).attr("height", (r) => y(0) - y(r.n));
+    grp.select("text").attr("x", x.bandwidth() / 2).text((r) => `${fmt.int(r.n)} (${fmt.pct(r.pct)})`)
+      .transition(t).attr("y", (r) => y(r.n) - 6);
+    withTooltip(grp, (r) => `<strong>${r.b} reviews</strong>${fmt.int(r.n)} games like yours<br>${fmt.pct1(r.pct)} of your matches`);
     const choose = (r) => { picked = picked === r.k ? null : r.k; renderBars(); renderTiles(); };
     grp.on("click", (e, r) => choose(r))
       .on("keydown", (e, r) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(r); } });
@@ -173,6 +162,7 @@ function drawCard(sel) {
     layout.classList.remove("setup");
     layout.classList.add("built");
     update();
+    if (window.fitSlides) window.fitSlides();
     const after = card.getBoundingClientRect();
     if (!prefersReducedMotion) {
       card.animate([

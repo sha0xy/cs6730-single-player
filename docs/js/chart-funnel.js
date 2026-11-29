@@ -5,7 +5,7 @@
 // run into a bar chart of their reviews on the right.
 function drawFunnel(sel) {
   const root = document.querySelector(sel);
-  const W = 1000, H = 560;
+  const W = 1220, H = 560;
   const UNIT = 500;
   const steps = ["all", "genre", "price", "tag", "ai"];
   const names = { all: "All games", genre: "Genre", price: "Price", tag: "Tag", ai: "AI disclosure" };
@@ -16,7 +16,7 @@ function drawFunnel(sel) {
   const scr = { x: 44, y: 78, w: 504, h: 372 };
   const rowH = 72, levelTop = (r) => scr.y + 10 + r * rowH, platY = (r) => levelTop(r) + 62;
   const blocksX = 180;
-  const chartX0 = 630, chartX1 = W - 16, baseY = scr.y + scr.h - 22;
+  const chartX0 = 630, chartX1 = W - 10, baseY = scr.y + scr.h - 22;
   const SCREEN = "#0d1630", BLOCK = "#6aa1e5", DROP = COLORS.orange;
 
   GAMES.fillSelects(root, { genre: "Action", price: "$10–29.99", tag: "Co-op", ai: "No" });
@@ -126,8 +126,8 @@ function drawFunnel(sel) {
     if (playing) return;
     playing = true;
     playBtn.disabled = true;
-    pressStart.attr("display", "none");
     const rows = reset();
+    pressStart.attr("display", "none");
     await wait(motion(400));
     let blocks = blocksG.selectAll("rect");
     for (let r = 1; r < rows.length; r++) {
@@ -170,15 +170,26 @@ function drawFunnel(sel) {
     const blocksPerBin = counts.map((c) => (c === 0 ? 0 : Math.max(1, Math.round(c / unit2))));
     keyText.text(`Zoomed in on the last level: 1 block = ${unit2} game${unit2 > 1 ? "s" : ""}`);
 
-    const x = d3.scaleBand().domain(GAMES.binLabels).range([chartX0, chartX1]).padding(0.18);
-    const per = Math.max(1, Math.floor((x.bandwidth() + gap) / (blk + gap)));
-    chartG.append("text").attr("class", "label").style("font-weight", 600).attr("x", chartX0).attr("y", scr.y + 6)
+    const x = d3.scaleBand().domain(GAMES.binLabels).range([chartX0, chartX1]).padding(0.12);
+    // Pick the biggest block size that still fits the tallest column.
+    const avail = baseY - (scr.y + 40);
+    const maxBlocks = d3.max(blocksPerBin);
+    let fb = 8, fg = 2, per = 1;
+    for (let size = 26; size >= 8; size--) {
+      const g = size > 14 ? 3 : 2;
+      const p = Math.max(1, Math.floor((x.bandwidth() + g) / (size + g)));
+      if (Math.ceil(maxBlocks / p) * (size + g) <= avail) { fb = size; fg = g; per = p; break; }
+    }
+    const fstep = fb + fg;
+    const colW = per * fstep - fg;
+    chartG.append("text").attr("class", "label").style("font-weight", 700).style("font-size", "16px").attr("x", chartX0).attr("y", scr.y + 8)
       .text(`Where these ${fmt.int(finalIdx.length)} games ended up`);
-    chartG.append("line").attr("x1", chartX0).attr("x2", chartX1).attr("y1", baseY + blk + 3).attr("y2", baseY + blk + 3).attr("stroke", COLORS.ink2);
-    chartG.append("g").selectAll("text").data(GAMES.binLabels).join("text").attr("class", "label-muted")
-      .attr("text-anchor", "middle").attr("x", (b) => x(b) + x.bandwidth() / 2).attr("y", baseY + blk + 20).text((b) => b);
-    chartG.append("text").attr("class", "label-muted").attr("text-anchor", "middle")
-      .attr("x", (chartX0 + chartX1) / 2).attr("y", baseY + blk + 40).text("Number of reviews");
+    chartG.append("line").attr("x1", chartX0).attr("x2", chartX1).attr("y1", baseY + fb + 4).attr("y2", baseY + fb + 4).attr("stroke", COLORS.ink).attr("stroke-width", 2);
+    chartG.append("g").selectAll("text").data(GAMES.binLabels).join("text").attr("class", "label")
+      .style("font-size", "14px").style("font-weight", 600)
+      .attr("text-anchor", "middle").attr("x", (b) => x(b) + x.bandwidth() / 2).attr("y", baseY + fb + 24).text((b) => b);
+    chartG.append("text").attr("class", "label-muted").style("font-size", "13px").attr("text-anchor", "middle")
+      .attr("x", (chartX0 + chartX1) / 2).attr("y", baseY + fb + 46).text("Number of reviews");
 
     const start = slot(rows.length - 1, 0);
     blocks.each(function (j) {
@@ -188,18 +199,20 @@ function drawFunnel(sel) {
     });
     blocks.transition().duration(motion(300)).attr("opacity", 0).remove();
     const fine = blocksPerBin.flatMap((k, b) => d3.range(k).map((s) => ({ b, s })));
-    const fx = (d) => x(GAMES.binLabels[d.b]) + (d.s % per) * (blk + gap);
-    const fy = (d) => baseY - Math.floor(d.s / per) * (blk + gap);
+    const fx = (d) => x(GAMES.binLabels[d.b]) + (x.bandwidth() - colW) / 2 + (d.s % per) * fstep;
+    const fy = (d) => baseY + blk - fb - Math.floor(d.s / per) * fstep;
     blocksG.selectAll("rect.fine").data(fine).join("rect").attr("class", "fine")
       .attr("width", blk).attr("height", blk).attr("rx", 2).attr("fill", (d) => COLORS.reviewRamp[d.b])
+      .attr("stroke", COLORS.ink).attr("stroke-width", 0.6)
       .attr("x", start.x).attr("y", start.y).attr("opacity", 0)
       .transition().delay((d, i) => motion(300 + i * 12)).duration(motion(900)).ease(d3.easeCubicInOut)
-      .attr("opacity", 1).attr("x", fx).attr("y", fy);
+      .attr("opacity", 1).attr("x", fx).attr("y", fy).attr("width", fb).attr("height", fb).attr("rx", Math.max(2, fb / 6));
 
     await wait(motion(300 + fine.length * 12 + 900));
     chartG.append("g").selectAll("text").data(counts).join("text").attr("class", "value-label").attr("text-anchor", "middle")
       .attr("x", (c, b) => x(GAMES.binLabels[b]) + x.bandwidth() / 2)
-      .attr("y", (c, b) => baseY - Math.ceil(blocksPerBin[b] / per) * (blk + gap) - 6)
+      .attr("y", (c, b) => baseY + blk - fb - (Math.ceil(blocksPerBin[b] / per) - 1) * fstep - 8)
+      .style("font-size", "15px")
       .text((c) => fmt.pct((c / finalIdx.length) * 100))
       .attr("opacity", 0).transition().duration(motion(300)).attr("opacity", 1);
     playing = false;

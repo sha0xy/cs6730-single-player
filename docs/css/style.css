@@ -17,7 +17,7 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
+html { scroll-snap-type: y mandatory; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
@@ -53,6 +53,7 @@ body[data-page="s-credits"] .bg-icon { opacity: 0.35; }
   position: relative;
   min-height: 100vh;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
   padding: 56px 88px 72px 56px;
   display: grid;
   align-content: center;
@@ -93,14 +94,15 @@ body[data-page="s-credits"] .bg-icon { opacity: 0.35; }
 .dialog-box {
   position: relative;
   margin: 36px auto 0;
-  max-width: 760px;
+  width: fit-content;
+  max-width: 92vw;
   background: #fff;
   border: 4px solid var(--ink);
   border-radius: 6px;
   box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 7px var(--accent), 6px 6px 0 var(--ink);
   padding: 22px 28px 26px;
 }
-.subtitle { font-family: var(--pixel); font-size: clamp(12px, 1.35vw, 17px); line-height: 1.9; margin: 0; color: var(--ink); text-align: left; min-height: 1.9em; }
+.subtitle { font-family: var(--pixel); font-size: clamp(9px, 1vw, 14px); line-height: 1.9; margin: 0; color: var(--ink); text-align: left; min-height: 1.9em; white-space: nowrap; }
 .subtitle .caret { display: inline-block; width: 0.6em; height: 1em; margin-left: 4px; background: var(--orange); vertical-align: -2px; animation: blink 0.9s steps(2) infinite; }
 .dialog-arrow { position: absolute; right: 16px; bottom: 6px; font-size: 14px; color: var(--orange); animation: nudge-y 1s ease-in-out infinite; }
 @keyframes nudge-y { 50% { transform: translateY(3px); } }
@@ -377,9 +379,9 @@ select {
 .slide.wide { gap: 18px; padding-top: 40px; }
 .slide.wide .slide-text h2 { margin: 8px 0 8px; }
 .slide.wide .slide-text .placeholder { margin: 0; }
-#chart-funnel .chart svg { max-height: 58vh; }
+#chart-funnel .chart svg { max-height: calc(100vh - 330px); }
 #chart-race .chart svg { max-height: 56vh; }
-#chart-card .card-results .chart svg { max-height: 30vh; }
+#chart-card .card-results .chart svg { max-height: 36vh; }
 #chart-card .game-list { margin-bottom: 14px; }
 #chart-card .game-card { gap: 8px; }
 #chart-card .card-art { height: 90px; }
@@ -409,3 +411,71 @@ select {
 @media (prefers-reduced-motion: reduce) { .press-start { animation: none; } }
 .hero-box .player-tag { display: flex; justify-content: center; width: fit-content; margin: 28px auto 34px; }
 .hero-box .arcade-btn { display: block; margin: 0 auto; }
+
+/* ===== Game style text and controls ===== */
+/* Story text sits in RPG dialog boxes. */
+.slide-text {
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px var(--accent), 6px 6px 0 var(--ink);
+  padding: 22px 24px 20px;
+  position: relative;
+}
+.slide-text::after { content: "▼"; position: absolute; right: 14px; bottom: 6px; font-size: 12px; color: var(--orange); animation: nudge-y 1s ease-in-out infinite; }
+.slide-text h2 { margin-top: 0; font-size: 16px; }
+.slide.wide .slide-text { width: fit-content; max-width: 980px; padding: 16px 22px 14px; }
+.slide.wide .slide-text .part-label { margin-bottom: 6px; }
+.intro-box h2, .slide-text h2 { text-shadow: 2px 2px 0 #ffd9c6; }
+
+/* Chart titles in pixel type */
+.chart-card figcaption h3 { font-family: var(--pixel); font-size: 13px; line-height: 1.6; color: var(--ink); }
+
+/* Buttons: chunky pixel buttons that press down */
+.btn {
+  font-family: var(--pixel);
+  font-size: 10px;
+  text-transform: uppercase;
+  padding: 11px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+}
+.btn:hover { border-color: var(--ink); background: #fff4ec; }
+.btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
+.btn.primary { background: var(--orange); border-color: var(--ink); color: #fff; }
+.btn.primary:hover { background: #ff8446; }
+.btn:disabled { background: #d8d3ca; color: #777; box-shadow: 0 4px 0 #999; border-color: #999; transform: none; opacity: 1; }
+.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Dropdowns and their labels */
+.controls label, .game-card label { font-family: var(--pixel); font-size: 9px; text-transform: uppercase; color: var(--accent); gap: 7px; }
+select {
+  font-family: inherit;
+  font-family: "Inter", Arial, sans-serif;
+  font-weight: 600;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  padding: 7px 10px;
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+}
+select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+/* Next button looks like a small game prompt */
+.next-btn { font-size: 10px; color: var(--accent); border: 3px solid var(--accent); background: #fff; border-radius: 6px; padding: 7px 10px; box-shadow: 0 3px 0 var(--accent); }
+.next-btn:hover { color: #fff; background: var(--accent); }
+
+/* Dots and tooltip in game style */
+.dot-label { font-family: var(--pixel); font-size: 9px; padding: 6px 8px; border: 2px solid #fff; }
+.tooltip { background: #14213d; color: #fff; border: 3px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--orange); }
+.tooltip strong { font-family: var(--pixel); font-size: 10px; color: #ffe7a3; margin-bottom: 6px; }
+
+/* Race takeaway as a level clear banner */
+.takeaway { font-family: var(--pixel); font-size: 12px; line-height: 1.8; color: #fff; background: var(--accent); border: 3px solid var(--ink); border-radius: 6px; padding: 10px 14px; box-shadow: 4px 4px 0 var(--ink); }
+.match-count { font-size: 13px; }
+.story { margin: 0; font-size: 16px; line-height: 1.65; }
+.intro-box .story { font-size: 18px; }
