@@ -533,3 +533,12 @@ select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 .card-layout.built .card-results .chart svg { height: min(calc(100vh - 360px), 470px); width: auto; max-width: 100%; max-height: none; }
 .card-layout.built .card-results .chart { justify-self: start; }
 .card-layout.built { grid-template-columns: 260px auto minmax(320px, 460px); justify-content: space-between; }
+
+/* Drawn triangles for buttons. The pixel font has no arrow glyphs, so the
+   browser used another font and the arrows sat too low. */
+.tri { display: inline-block; width: 0; height: 0; border-style: solid; vertical-align: middle; flex: none; }
+.tri-right { border-width: 0.45em 0 0.45em 0.7em; border-color: transparent transparent transparent currentColor; }
+.tri-down { border-width: 0.65em 0.4em 0 0.4em; border-color: currentColor transparent transparent transparent; }
+.tri-up { border-width: 0 0.4em 0.65em 0.4em; border-color: transparent transparent currentColor transparent; }
+.arcade-btn span, .btn, .next-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.7em; }
+.btn .tri-right { position: relative; top: -0.12em; }

@@ -87,7 +87,7 @@
     b.type = "button";
     b.className = "next-btn";
     b.setAttribute("aria-label", "Next page");
-    b.textContent = "Next ▼";
+    b.innerHTML = 'Next <i class="tri tri-down" aria-hidden="true"></i>';
     b.addEventListener("click", () => go(i + 1));
     s.appendChild(b);
   });
