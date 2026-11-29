@@ -85,8 +85,14 @@ function drawCard(sel) {
     // Try a second image address, then fall back to the genre icon.
     list.querySelectorAll("img").forEach((img) => {
       img.addEventListener("error", () => {
-        const t = +img.dataset.try + 1;
-        if (t < STEAM_ART.length) { img.dataset.try = t; img.src = steamArt(img.dataset.id, t); }
+        // Move on to the next address that differs from the one that failed.
+        let t = +img.dataset.try + 1, next = null;
+        while (t < STEAM_ART.length) {
+          const u = STEAM_ART[t](img.dataset.id);
+          if (u && u !== img.src) { next = u; break; }
+          t++;
+        }
+        if (next) { img.dataset.try = t; img.src = next; }
         else img.remove();
       });
     });
@@ -180,11 +186,22 @@ function drawCard(sel) {
 }
 
 // Each game's header art from its Steam store page.
+// The exact link from the dataset comes first (newer games need it), then two guesses.
+const artIndex = new Map(GAMES.raw.app_id.map((id, i) => [String(id), i]));
 const STEAM_ART = [
+  (id) => {
+    const i = artIndex.get(String(id));
+    const part = i !== undefined && GAMES.raw.img ? GAMES.raw.img[i] : "";
+    return part ? GAMES.raw.img_base + id + "/" + part : null;
+  },
   (id) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${id}/header.jpg`,
   (id) => `https://cdn.akamai.steamstatic.com/steam/apps/${id}/header.jpg`,
 ];
-const steamArt = (id, k) => STEAM_ART[k](id);
+// First address that exists for this game, starting from try k.
+function steamArt(id, k) {
+  for (let t = k; t < STEAM_ART.length; t++) { const u = STEAM_ART[t](id); if (u) return u; }
+  return STEAM_ART.at(-1)(id);
+}
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
