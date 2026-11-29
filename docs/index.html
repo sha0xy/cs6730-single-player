@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crowded or Overlooked? What kinds of games get attention on Steam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="bg-icons" aria-hidden="true"></div>
+<nav class="dots" aria-label="Story pages"></nav>
+
+<main class="slides">
+
+  <section class="slide hero" id="s-title" data-title="Start">
+    <div class="hero-box reveal">
+      <p class="kicker">CS 6730 Data Visualization · Team Single Player</p>
+      <h1>Crowded or<br>Overlooked?</h1>
+      <p class="subtitle">What kinds of games get attention on Steam?</p>
+      <p class="byline">Eric Shao</p>
+      <button type="button" class="btn start-btn" data-next>Press start ▼</button>
+    </div>
+  </section>
+
+  <section class="slide intro tint-blue" id="s-hook" data-title="Hook">
+    <div class="intro-box reveal">
+      <p class="part-label">Hook</p>
+      <h2>[Your heading for the hook]</h2>
+      <p class="placeholder">[Your text here. Introduce how many games come out on Steam.]</p>
+    </div>
+  </section>
+  <section class="slide split" id="s-years" data-title="Games per year">
+    <div class="slide-text reveal">
+      <h2>Games keep pouring in</h2>
+      <p class="placeholder">[Your text here about the yearly releases.]</p>
+    </div>
+    <div class="slide-panel reveal">
+      <figure class="chart-card" id="chart-years">
+            <figcaption>
+              <h3>Games released on Steam each year</h3>
+              <p class="note">2026 is a partial year. Hover a bar for the exact count.</p>
+            </figcaption>
+            <div class="chart"></div>
+          </figure>
+    </div>
+  </section>
+  <section class="slide wide" id="s-race" data-title="Race for reviews">
+    <div class="slide-text reveal">
+      <h2>Most games get left behind</h2>
+      <p class="placeholder">[Your text here. Lead into how few games get attention.]</p>
+    </div>
+    <div class="slide-panel reveal">
+      <figure class="chart-card" id="chart-race">
+            <figcaption>
+              <h3>The race for reviews: where 100 games end up</h3>
+              <p class="note">Each block is 1 game. Out of every 100 Steam games released 2014 to 2025, this is how many reach each number of reviews.</p>
+            </figcaption>
+            <div class="controls">
+              <button type="button" class="btn primary" data-action="start">Start the race</button>
+              <button type="button" class="btn" data-action="reset">Reset</button>
+            </div>
+            <div class="chart"></div>
+            <p class="takeaway" hidden></p>
+          </figure>
+    </div>
+  </section>
+  <section class="slide intro tint-orange" id="s-insights" data-title="Rising insights">
+    <div class="intro-box reveal">
+      <p class="part-label">Rising insights</p>
+      <h2>[Your heading for the rising insights]</h2>
+      <p class="placeholder">[Your text here. Introduce the four things a developer chooses: genre, price, tags, and AI use.]</p>
+    </div>
+  </section>
+  <section class="slide split" id="s-genres" data-title="Genre">
+    <div class="slide-text reveal">
+      <h2>Genre</h2>
+      <p class="placeholder">[Your text here about genres.]</p>
+    </div>
+    <div class="slide-panel reveal">
+      <figure class="chart-card" id="chart-genres">
+            <figcaption>
+              <h3>How crowded each genre is vs the attention each game gets</h3>
+              <p class="note">Each dot is a genre. Further right means more games share it. Higher means each game gets more reviews. Games released 2014 to 2025, genres with 200+ games.</p>
+            </figcaption>
+            <div class="chart"></div>
+          </figure>
+    </div>
+  </section>
+  <section class="slide split" id="s-price" data-title="Price">
+    <div class="slide-text reveal">
+      <h2>Price</h2>
+      <p class="placeholder">[Your text here about price.]</p>
+    </div>
+    <div class="slide-panel reveal">
+      <figure class="chart-card" id="chart-price">
+            <figcaption>
+              <h3>Reviews per game by price</h3>
+              <p class="note">The dot is the median game. The box covers the middle half of games, from the 25th to the 75th percentile. Hover for more.</p>
+            </figcaption>
+            <div class="chart"></div>
+          </figure>
+    </div>
+  </section>
+  <section class="slide split" id="s-tags" data-title="Tags">
+    <div class="slide-text reveal">
+      <h2>Tags</h2>
+      <p class="placeholder">[Your text here about tags.]</p>
+    </div>
+    <div class="slide-panel reveal">
+      <figure class="chart-card" id="chart-tags">
+            <figcaption>
+              <h3>Tags that stand out among the most reviewed games</h3>
+              <p class="note">Bigger bubbles are tags that are more common in the top 1% of games than in all games. Hover a bubble for details.</p>
+            </figcaption>
+            <div class="chart"></div>
+          </figure>
+    </div>
+  </section>
+  <section class="slide split" id="s-ai" data-title="AI">
+    <div class="slide-text reveal">
+      <h2>AI disclosure</h2>
+      <p class="placeholder">[Your text here about AI disclosure.]</p>
+    </div>
+    <div class="slide-panel reveal">
+      <figure class="chart-card" id="chart-ai">
+            <figcaption>
+              <h3>AI disclosure is growing, and those games get fewer reviews</h3>
+              <p class="note">Steam games released January 2024 to November 2026. Compare within a year, since newer games have had less time to collect reviews.</p>
+            </figcaption>
+            <div class="chart two-up">
+              <div class="chart-left"></div>
+              <div class="chart-right"></div>
+            </div>
+          </figure>
+    </div>
+  </section>
+  <section class="slide wide" id="s-funnel" data-title="Main message">
+    <div class="slide-text reveal">
+      <p class="part-label">Main message</p>
+      <h2>[Your heading for the main message]</h2>
+      <p class="placeholder">[Your main message here.]</p>
+    </div>
+    <div class="slide-panel reveal">
+      <figure class="chart-card" id="chart-funnel">
+            <figcaption>
+              <h3>Every choice narrows the field</h3>
+              <p class="note">Steam games released January 2024 to November 2026. Pick a combination and press Play. Blocks that don't match drop out at each step. The games that are left then run into a chart of their reviews.</p>
+            </figcaption>
+            <div class="controls filters">
+              <label>Genre <select data-filter="genre"></select></label>
+              <label>Price <select data-filter="price"></select></label>
+              <label>Tag <select data-filter="tag"></select></label>
+              <label>AI disclosure <select data-filter="ai"></select></label>
+              <button type="button" class="btn primary" data-action="play">Play</button>
+            </div>
+            <div class="chart"></div>
+          </figure>
+    </div>
+  </section>
+  <section class="slide wide" id="s-card" data-title="Solution">
+    <div class="slide-text reveal">
+      <p class="part-label">Solution</p>
+      <h2>[Your heading for the solution]</h2>
+      <p class="placeholder">[Your solution text here.]</p>
+    </div>
+    <div class="slide-panel reveal">
+      <figure class="chart-card" id="chart-card">
+            <figcaption>
+              <h3>Build a game card</h3>
+              <p class="note">Choose a genre, price, tag, and AI use. See well known games like yours and how many reviews games like it get. Click a bar to see the top games in that review range.</p>
+            </figcaption>
+            <div class="card-layout">
+              <div class="game-card">
+                <div class="card-art" aria-hidden="true"></div>
+                <label>Genre <select data-filter="genre"></select></label>
+                <label>Price <select data-filter="price"></select></label>
+                <label>Tag <select data-filter="tag"></select></label>
+                <label>AI disclosure <select data-filter="ai"></select></label>
+                <p class="match-count"></p>
+              </div>
+              <div class="card-results">
+                <h4 class="games-title">Games matching your card</h4>
+                <div class="game-list"></div>
+                <h4>How many reviews games like this get</h4>
+                <div class="chart"></div>
+              </div>
+            </div>
+          </figure>
+    </div>
+  </section>
+  <section class="slide credits" id="s-credits" data-title="Credits">
+    <div class="intro-box reveal">
+      <p class="part-label">Game over</p>
+      <h2>Thanks for playing</h2>
+      <p><strong>Data.</strong>
+        <a href="https://huggingface.co/datasets/FronkonGames/steam-games-dataset">Steam Games Dataset</a> by FronkonGames (Hugging Face) and
+        <a href="https://www.kaggle.com/datasets/josehzz/steam-games-jan2024-nov2026-with-ai-tags">Steam Games from Jan2024 to Nov2026</a> (Kaggle).
+        Attention is measured by the number of user reviews. Game art comes from each game's Steam store page.</p>
+      <p>CS 6730 Data Visualization, Fall 2026, Georgia Tech. Eric Shao.</p>
+      <button type="button" class="btn" data-top>Play again ▲</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="tooltip" role="tooltip" hidden></div>
+
+<script src="lib/d3.min.js"></script>
+<script src="data/data.js"></script>
+<script src="data/games_ai.js"></script>
+<script src="js/common.js"></script>
+<script src="js/slides.js"></script>
+<script src="js/chart-years.js"></script>
+<script src="js/chart-race.js"></script>
+<script src="js/chart-genres.js"></script>
+<script src="js/chart-price.js"></script>
+<script src="js/chart-tags.js"></script>
+<script src="js/chart-ai.js"></script>
+<script src="js/chart-funnel.js"></script>
+<script src="js/chart-card.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

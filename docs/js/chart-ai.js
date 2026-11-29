@@ -1,0 +1,70 @@
+// Sketch 8: share of new games with an AI disclosure (left) and median reviews,
+// AI vs no AI, by release year (right). Orange always means AI disclosure.
+function drawAi(sel) {
+  const d = window.STEAM_DATA.ai;
+  const parse = d3.timeParse("%Y-%m");
+  const months = d.months.map((r) => ({ ...r, date: parse(r.month) }));
+  const W = 500, H = 340, m = { top: 36, right: 16, bottom: 44, left: 52 };
+
+  // Left: line chart
+  const a = makeSvg(sel + " .chart-left", W, H);
+  a.attr("aria-label", "Line chart of the share of new games with an AI disclosure, rising from near 0% in early 2024 to about 50% in late 2026");
+  const x = d3.scaleTime().domain(d3.extent(months, (r) => r.date)).range([m.left, W - m.right]);
+  const y = d3.scaleLinear().domain([0, 100]).range([H - m.bottom, m.top]);
+  a.append("text").attr("class", "label").style("font-weight", 600).attr("x", m.left).attr("y", 16).text("Share of new games with an AI disclosure");
+  a.append("g").attr("class", "grid").attr("transform", `translate(${m.left},0)`)
+    .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(""));
+  a.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.bottom})`)
+    .call(d3.axisBottom(x).ticks(d3.timeMonth.every(6)).tickFormat(d3.timeFormat("%b %Y")).tickSizeOuter(0));
+  a.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => `${v}%`));
+  const line = d3.line().x((r) => x(r.date)).y((r) => y(r.share));
+  const path = a.append("path").datum(months).attr("fill", "none").attr("stroke", COLORS.orange).attr("stroke-width", 2.5).attr("d", line);
+  const pts = a.append("g").selectAll("circle").data(months).join("circle")
+    .attr("cx", (r) => x(r.date)).attr("cy", (r) => y(r.share)).attr("r", 3).attr("fill", COLORS.orange);
+  const hits = a.append("g").selectAll("rect").data(months).join("rect")
+    .attr("x", (r) => x(r.date) - 6).attr("width", 12).attr("y", m.top).attr("height", H - m.top - m.bottom).attr("fill", "transparent");
+  withTooltip(hits, (r) => `<strong>${d3.timeFormat("%B %Y")(r.date)}</strong>${fmt.pct1(r.share)} of ${fmt.int(r.games)} new games disclosed AI`);
+  const lastM = months.at(-1);
+  a.append("text").attr("class", "value-label").attr("x", x(lastM.date)).attr("y", y(lastM.share) - 10).attr("text-anchor", "end").text(fmt.pct(lastM.share));
+
+  // Right: grouped bars
+  const b = makeSvg(sel + " .chart-right", W, H);
+  b.attr("aria-label", "Grouped bar chart of median reviews per game for AI and non-AI games by year; AI games have fewer reviews every year");
+  const groups = ["No AI disclosure", "AI disclosure"];
+  const rows = d.years.flatMap((r) => [
+    { year: r.year, group: groups[0], value: r.no_ai },
+    { year: r.year, group: groups[1], value: r.ai },
+  ]);
+  const x0 = d3.scaleBand().domain(d.years.map((r) => r.year)).range([m.left, W - m.right]).padding(0.25);
+  const x1 = d3.scaleBand().domain(groups).range([0, x0.bandwidth()]).padding(0.08);
+  const yb = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.value) * 1.15]).nice().range([H - m.bottom, m.top]);
+  const col = d3.scaleOrdinal(groups, [COLORS.blue, COLORS.orange]);
+  b.append("text").attr("class", "label").style("font-weight", 600).attr("x", m.left).attr("y", 16).text("Median reviews per game, by release year");
+  b.append("g").attr("class", "grid").attr("transform", `translate(${m.left},0)`)
+    .call(d3.axisLeft(yb).ticks(5).tickSize(-(W - m.left - m.right)).tickFormat(""));
+  b.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.bottom})`).call(d3.axisBottom(x0).tickSizeOuter(0));
+  b.append("g").attr("class", "axis").attr("transform", `translate(${m.left},0)`).call(d3.axisLeft(yb).ticks(5));
+  const bars = b.append("g").selectAll("rect").data(rows).join("rect")
+    .attr("x", (r) => x0(r.year) + x1(r.group)).attr("width", x1.bandwidth())
+    .attr("y", (r) => yb(r.value)).attr("height", (r) => yb(0) - yb(r.value)).attr("rx", 3).attr("fill", (r) => col(r.group));
+  withTooltip(bars, (r) => `<strong>${r.year}, ${r.group}</strong>Median ${fmt.num(r.value)} reviews per game`);
+  b.append("g").selectAll("text").data(rows).join("text").attr("class", "value-label").attr("text-anchor", "middle")
+    .attr("x", (r) => x0(r.year) + x1(r.group) + x1.bandwidth() / 2).attr("y", (r) => yb(r.value) - 5).text((r) => fmt.num(r.value));
+  // Legend
+  const lg = b.append("g").attr("transform", `translate(${W - m.right - 250},${8})`);
+  groups.forEach((gname, i) => {
+    const row = lg.append("g").attr("transform", `translate(${i * 130},0)`);
+    row.append("rect").attr("width", 12).attr("height", 12).attr("rx", 2).attr("fill", col(gname));
+    row.append("text").attr("class", "label-muted").attr("x", 18).attr("y", 10).text(gname);
+  });
+  b.select("text").attr("y", 36);  // title below legend
+
+  // Reveal the line on first view.
+  const len = path.node().getTotalLength();
+  path.attr("stroke-dasharray", `${len} ${len}`).attr("stroke-dashoffset", len);
+  pts.attr("opacity", 0);
+  onFirstView(document.querySelector(sel), () => {
+    path.transition().duration(motion(1400)).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0);
+    pts.transition().delay(motion(1200)).attr("opacity", 1);
+  });
+}
