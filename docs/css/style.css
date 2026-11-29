@@ -527,3 +527,9 @@ select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 @media (max-width: 1100px) {
   .card-layout.built .top-games { grid-column: 2; grid-row: 2; }
 }
+
+/* Chart box hugs the chart; spare width goes to the top games */
+.card-layout.built { grid-template-columns: 260px auto minmax(320px, 1fr); }
+.card-layout.built .card-results .chart svg { height: min(calc(100vh - 360px), 470px); width: auto; max-width: 100%; max-height: none; }
+.card-layout.built .card-results .chart { justify-self: start; }
+.card-layout.built { grid-template-columns: 260px auto minmax(320px, 460px); justify-content: space-between; }
