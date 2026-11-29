@@ -509,3 +509,21 @@ select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 .intro-box .story { font-size: 13px; line-height: 2.1; }
 .story .caret { display: inline-block; width: 0.6em; height: 1em; margin-left: 3px; background: var(--orange); vertical-align: -2px; animation: blink 0.9s steps(2) infinite; }
 .card-layout.built .card-results .games-title { align-self: start; margin-top: 2px; }
+
+/* Game card results: frame the chart and the top games as two clear sections */
+.card-layout.built .card-results .chart,
+.card-layout.built .top-games {
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--accent);
+  padding: 14px 16px 12px;
+}
+.card-layout.built .card-results .chart { grid-column: 2; grid-row: 1; }
+.card-layout.built .top-games { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; gap: 10px; align-self: stretch; animation: results-in 0.6s ease 0.25s both; }
+.card-layout.built .top-games .games-title { margin: 0; }
+.card-layout.built .game-card { grid-row: 1; }
+.card-layout.setup .top-games { display: none; }
+@media (max-width: 1100px) {
+  .card-layout.built .top-games { grid-column: 2; grid-row: 2; }
+}

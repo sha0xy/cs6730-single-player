@@ -1,18 +1,18 @@
-// Sketch 7: packed bubbles. Bubble area shows how many times more common a tag
-// is among the top 1% most reviewed games than among all tagged games.
+// Sketch 7: packed bubbles for the 30 tags that stand out most in the top 1% of games.
+// Bubble area and the number show the share of top 1% games that have the tag.
 function drawTags(sel) {
   const d = window.STEAM_DATA.tags;
   const W = 1000, H = 560;
   const svg = makeSvg(sel + " .chart", W, H);
-  svg.attr("aria-label", `Packed bubble chart of standout tags. Largest: ${d.tags.slice(0, 4).map((t) => t.tag).join(", ")}.`);
+  svg.attr("aria-label", `Packed bubble chart of standout tags, sized by the share of top 1% games with each tag. Largest: ${[...d.tags].sort((a, b) => b.pct_top - a.pct_top).slice(0, 4).map((t) => t.tag).join(", ")}.`);
 
-  const root = d3.hierarchy({ children: d.tags }).sum((t) => t.lift);
+  const root = d3.hierarchy({ children: d.tags }).sum((t) => t.pct_top);
   d3.pack().size([W, H]).padding(4)(root);
-  const color = d3.scaleLinear().domain(d3.extent(d.tags, (t) => t.lift)).range(["#9ec2ef", "#1b56a6"]);
+  const color = d3.scaleLinear().domain(d3.extent(d.tags, (t) => t.pct_top)).range(["#9ec2ef", "#1b56a6"]);
 
   const nodes = svg.append("g").selectAll("g").data(root.leaves()).join("g")
     .attr("transform", (n) => `translate(${n.x},${n.y})`);
-  const circles = nodes.append("circle").attr("r", 0).attr("fill", (n) => color(n.data.lift)).attr("stroke", "#fff").attr("stroke-width", 1.5);
+  const circles = nodes.append("circle").attr("r", 0).attr("fill", (n) => color(n.data.pct_top)).attr("stroke", "#fff").attr("stroke-width", 1.5);
   // Fit the name inside the bubble, on two lines if that reads better.
   // Skip it when it would be too small to read; the tooltip still has it.
   const layout = (n) => {
