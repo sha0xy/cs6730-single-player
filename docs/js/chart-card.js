@@ -102,6 +102,14 @@ function drawCard(sel) {
     });
   }
 
+  // Quick tile pop when the list changes after the reveal.
+  function popTiles() {
+    if (!layout || !layout.classList.contains("built") || list.classList.contains("pop")) return;
+    list.classList.remove("quickpop");
+    void list.offsetWidth;
+    list.classList.add("quickpop");
+  }
+
   function renderBars() {
     // Bars show the actual number of matching games in each review range.
     const counts = GAMES.binCounts(idx);
@@ -128,7 +136,7 @@ function drawCard(sel) {
     grp.select("text").attr("x", x.bandwidth() / 2).text((r) => `${fmt.int(r.n)} (${fmt.pct(r.pct)})`)
       .transition(t).attr("y", (r) => y(r.n) - 6);
     withTooltip(grp, (r) => `<strong>${r.b} reviews</strong>${fmt.int(r.n)} games like yours<br>${fmt.pct1(r.pct)} of your matches`);
-    const choose = (r) => { picked = picked === r.k ? null : r.k; renderBars(); renderTiles(); };
+    const choose = (r) => { picked = picked === r.k ? null : r.k; renderBars(); renderTiles(); popTiles(); };
     grp.on("click", (e, r) => choose(r))
       .on("keydown", (e, r) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(r); } });
   }
@@ -182,9 +190,50 @@ function drawCard(sel) {
         { transform: `translate(${before.left - after.left}px, ${before.top - after.top}px)` },
         { transform: "none" },
       ], { duration: 600, easing: "cubic-bezier(.2,.8,.2,1)" });
+      // Level up reveal: a "GAME CREATED!" banner with sparks, then the tiles pop in.
+      layout.querySelectorAll(".lvl-banner, .lvl-spark").forEach((el) => el.remove());
+      const banner = document.createElement("div");
+      banner.className = "lvl-banner";
+      banner.textContent = "GAME CREATED!";
+      layout.appendChild(banner);
+      const sparkColors = ["#ffd23f", "#f47230", "#257de0"];
+      for (let k = 0; k < 16; k++) {
+        const sp = document.createElement("i");
+        sp.className = "lvl-spark";
+        const ang = (k / 16) * Math.PI * 2;
+        sp.style.setProperty("--dx", `${Math.cos(ang) * 220}px`);
+        sp.style.setProperty("--dy", `${Math.sin(ang) * 140}px`);
+        sp.style.background = sparkColors[k % 3];
+        layout.appendChild(sp);
+      }
+      // Bars grow from zero one by one after the banner.
+      growBars(900, 120, 500);
+      list.classList.remove("pop", "quickpop");
+      void list.offsetWidth;
+      list.classList.add("pop");
+      clearTimeout(list._popTimer);
+      list._popTimer = setTimeout(() => {
+        list.classList.remove("pop");
+        layout.querySelectorAll(".lvl-banner, .lvl-spark").forEach((el) => el.remove());
+      }, 3200);
     }
   });
-  card.querySelectorAll("select").forEach((s) => s.addEventListener("change", () => { update(); checkReady(); }));
+  // Bars grow from zero one by one. Used by the reveal and when an option changes.
+  function growBars(start, step, dur) {
+    if (prefersReducedMotion) return;
+    const bins = barsG.selectAll("g.bin");
+    bins.select(".mine").interrupt().attr("y", y(0)).attr("height", 0)
+      .transition().delay((r, k) => start + k * step).duration(dur).ease(d3.easeBackOut)
+      .attr("y", (r) => y(r.n)).attr("height", (r) => y(0) - y(r.n));
+    bins.select("text").interrupt().attr("y", y(0) - 6).attr("opacity", 0)
+      .transition().delay((r, k) => start + k * step).duration(dur).ease(d3.easeBackOut)
+      .attr("y", (r) => y(r.n) - 6).attr("opacity", 1);
+  }
+  card.querySelectorAll("select").forEach((s) => s.addEventListener("change", () => {
+    update();
+    checkReady();
+    if (layout.classList.contains("built")) { growBars(0, 60, 400); popTiles(); }
+  }));
   update();
   checkReady();
 }

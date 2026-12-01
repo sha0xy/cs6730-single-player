@@ -624,3 +624,35 @@ select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 
 #chart-race .race-again:active { transform: translate(-50%, calc(-50% + 4px)); }
 #chart-race .race-again { font-size: 13px; padding: 14px 18px; }
+
+/* Level up reveal after "Build my game" */
+.card-layout.built { position: relative; }
+.lvl-banner { position: absolute; z-index: 5; left: 50%; top: 40%; font-family: var(--pixel); font-size: 26px; color: #fff;
+  background: var(--orange); border: 4px solid var(--ink); border-radius: 8px; padding: 16px 24px; box-shadow: 6px 6px 0 var(--ink);
+  white-space: nowrap; pointer-events: none; animation: lvl-banner 1.4s steps(12) both; }
+@keyframes lvl-banner {
+  0% { transform: translate(-50%,-50%) scale(0); }
+  20% { transform: translate(-50%,-50%) scale(1.25); }
+  30%, 75% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%,-120%) scale(1); opacity: 0; } }
+.lvl-spark { position: absolute; z-index: 4; left: 50%; top: 40%; width: 12px; height: 12px; pointer-events: none; animation: lvl-spark .8s steps(6) both; }
+@keyframes lvl-spark { from { transform: translate(0,0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+.pop .game-tile { animation: lvl-pop .45s steps(6) both; }
+.pop .game-tile:nth-child(1) { animation-delay: 1.6s; }
+.pop .game-tile:nth-child(2) { animation-delay: 1.75s; }
+.pop .game-tile:nth-child(3) { animation-delay: 1.9s; }
+.pop .game-tile:nth-child(4) { animation-delay: 2.05s; }
+@keyframes lvl-pop { 0% { transform: scale(0); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+/* Quick pop when the tiles change after the reveal */
+.quickpop .game-tile { animation: lvl-pop .3s steps(5) both; }
+.quickpop .game-tile:nth-child(2) { animation-delay: .06s; }
+.quickpop .game-tile:nth-child(3) { animation-delay: .12s; }
+.quickpop .game-tile:nth-child(4) { animation-delay: .18s; }
+@media (prefers-reduced-motion: reduce) { .lvl-banner, .lvl-spark { display: none; } .pop .game-tile, .quickpop .game-tile { animation: none; } }
+
+/* Card, chart and top games boxes share one height so their bottoms line up.
+   The chart sits in the middle of its box. */
+.card-layout.built { align-items: stretch; }
+.card-layout.built .game-card,
+.card-layout.built .top-games { align-self: stretch; }
+.card-layout.built .card-results .chart { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
