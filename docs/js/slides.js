@@ -73,6 +73,12 @@
       const i = slides.indexOf(e.target);
       if (!e.target.classList.contains("seen")) typeStory(e.target);
       e.target.classList.add("active", "seen");
+      // Replay the level start animation every time a level page comes on screen.
+      if (e.target.classList.contains("level")) {
+        e.target.classList.remove("play");
+        void e.target.offsetWidth;
+        e.target.classList.add("play");
+      }
       current = i;
       dots.forEach((d, j) => d.classList.toggle("on", j === i));
       document.body.dataset.page = e.target.id;
@@ -112,7 +118,7 @@
   // fits, so each page always fills exactly one screen.
   function fit() {
     slides.forEach((s) => {
-      const parts = s.querySelectorAll(":scope > .slide-text, :scope > .slide-panel, :scope > .intro-box, :scope > .hero-box");
+      const parts = s.querySelectorAll(":scope > .slide-text, :scope > .slide-panel, :scope > .intro-box, :scope > .hero-box, :scope > .level-screen");
       parts.forEach((p) => { p.style.zoom = ""; });
       let z = 1;
       for (let k = 0; k < 4; k++) {
@@ -161,6 +167,41 @@
     el.innerHTML = toSvg(ART[names[i % names.length]], colors[i % colors.length]);
     layer.appendChild(el);
   }
+
+  // ---- Level pages: the four story parts look like stages of an arcade game ----
+  const levels = slides.filter((s) => s.classList.contains("level"));
+  // The runner is one of the story's game blocks with eyes, hopping to the next stage.
+  const HERO = ["01111110", "11111111", "11011011", "11011011", "11111111", "11111111", "11111111", "01111110"];
+  levels.forEach((s) => {
+    const n = +s.dataset.level;
+    const screen = s.querySelector(".level-screen");
+    const label = screen.querySelector(".part-label");
+    const name = label ? label.textContent : s.dataset.title;
+    if (label) label.remove();
+    const head = document.createElement("div");
+    head.className = "level-head";
+    head.innerHTML = `<p class="level-num">Stage ${n}</p><h2 class="level-name">${name}</h2>`;
+    const map = document.createElement("div");
+    map.className = "level-map";
+    map.setAttribute("aria-label", `Stage ${n} of ${levels.length}`);
+    map.innerHTML = levels.map((_, i) => {
+      const state = i + 1 < n ? "done" : i + 1 === n ? "now" : "next";
+      return `<span class="lv ${state}" aria-hidden="true">${i + 1}</span>`;
+    }).join('<span class="lv-path" aria-hidden="true"></span>');
+    const ready = document.createElement("p");
+    ready.className = "level-ready";
+    ready.setAttribute("aria-hidden", "true");
+    ready.textContent = n === levels.length ? "Final stage" : "Ready?";
+    const runner = document.createElement("div");
+    runner.className = "level-runner";
+    runner.setAttribute("aria-hidden", "true");
+    runner.innerHTML = toSvg(HERO, "#6aa1e5");
+    const flash = document.createElement("div");
+    flash.className = "level-flash";
+    flash.setAttribute("aria-hidden", "true");
+    screen.prepend(head, map);
+    screen.append(ready, runner, flash);
+  });
 
   // ---- Title page: three pixel hearts and a typed question ----
   const lives = document.querySelector(".player-tag .lives");

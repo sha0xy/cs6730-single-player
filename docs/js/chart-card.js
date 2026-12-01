@@ -28,7 +28,7 @@ function drawCard(sel) {
   const g = GAMES.raw;
   GAMES.fillSelects(card, {}, true);
 
-  const W = 560, H = 460, m = { top: 64, right: 10, bottom: 50, left: 56 };
+  const W = 560, H = 580, m = { top: 64, right: 10, bottom: 50, left: 56 };
   const svg = makeSvg(sel + " .chart", W, H);
   svg.attr("aria-label", "Bar chart of how many matching games are in each review range");
   const x = d3.scaleBand().domain(GAMES.binLabels).range([m.left, W - m.right]).padding(0.25);
@@ -149,9 +149,9 @@ function drawCard(sel) {
     ["genre", "price", "tag", "ai"].forEach((k) => { const t = GAMES.test(k, f[k]); if (t) idx = idx.filter(t); });
     const med = idx.length ? d3.median(idx, (i) => g.reviews[i]) : 0;
     countEl.innerHTML = chosen === 0
-      ? `Showing all <strong>${fmt.int(idx.length)}</strong> games. Pick a genre, price, tag, and AI use to build your card.`
+      ? `Showing all <strong>${fmt.int(idx.length)}</strong> games released 2024 to 2026. Pick a genre, price, tag, and AI use to build your card.`
       : idx.length
-      ? `<strong>${fmt.int(idx.length)}</strong> games match (${fmt.pct1((idx.length / GAMES.n) * 100)} of all). The median one has <strong>${fmt.num(med)}</strong> reviews.`
+      ? `<strong>${fmt.int(idx.length)}</strong> games match (${fmt.pct1((idx.length / GAMES.n) * 100)} of all games released 2024 to 2026). The median one has <strong>${fmt.num(med)}</strong> reviews.`
       : "No games match this card.";
     picked = null;
     renderBars();
