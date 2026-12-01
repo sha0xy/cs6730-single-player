@@ -48,19 +48,22 @@ function drawGenres(sel) {
     .attr("fill", (d) => (callout.has(d) ? COLORS.orange : COLORS.blue)).attr("stroke", "#fff").attr("stroke-width", 2);
   withTooltip(dots, (d) => `<strong>${d.genre}</strong>${fmt.int(d.games)} games<br>Median ${fmt.num(d.median)} reviews per game`);
 
+  // Highlighted genres put their name and tag beside the dot, with a clear gap.
+  // Genres near the right edge put them on the left side.
+  const side = (d) => (x(d.games) > W - m.right - 260 ? -1 : 1);
   // Labels, nudged to avoid the tightest overlaps.
   const nudge = { Indie: [-12, -10, "end"], RPG: [-8, -9, "end"], Strategy: [8, 14, "start"], Action: [-8, 14, "end"], Adventure: [8, -9, "start"] };
   svg.append("g").selectAll("text").data(data).join("text").attr("class", "label")
-    .attr("x", (d) => x(d.games) + (nudge[d.genre]?.[0] ?? 8))
-    .attr("y", (d) => y(d.median) + (nudge[d.genre]?.[1] ?? -8))
-    .attr("text-anchor", (d) => nudge[d.genre]?.[2] ?? "start")
+    .attr("x", (d) => (callout.has(d) ? x(d.games) + side(d) * 18 : x(d.games) + (nudge[d.genre]?.[0] ?? 8)))
+    .attr("y", (d) => (callout.has(d) ? y(d.median) - 4 : y(d.median) + (nudge[d.genre]?.[1] ?? -8)))
+    .attr("text-anchor", (d) => (callout.has(d) ? (side(d) < 0 ? "end" : "start") : nudge[d.genre]?.[2] ?? "start"))
     .style("font-weight", (d) => (callout.has(d) ? 700 : null))
     .text((d) => d.genre);
   // Callout tags under the highlighted genres
   svg.append("g").selectAll("text").data([...callout.keys()]).join("text").attr("class", "pixel-text")
-    .attr("x", (d) => x(d.games) + (nudge[d.genre]?.[0] ?? 8))
-    .attr("y", (d) => y(d.median) + (nudge[d.genre]?.[1] ?? -8) + 16)
-    .attr("text-anchor", (d) => nudge[d.genre]?.[2] ?? "start")
+    .attr("x", (d) => x(d.games) + side(d) * 18)
+    .attr("y", (d) => y(d.median) + 14)
+    .attr("text-anchor", (d) => (side(d) < 0 ? "end" : "start"))
     .attr("fill", COLORS.orange).style("font-size", "10px")
     .text((d) => callout.get(d));
 
