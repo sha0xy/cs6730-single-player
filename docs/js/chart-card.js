@@ -76,6 +76,7 @@ function drawCard(sel) {
         </div>
         <div class="tile-body">
           <div class="tile-name">${escapeHtml(g.name[i])}</div>
+          ${ratingLine(i)}
           <div class="tile-stats">
             <span class="badge">${fmt.int(g.reviews[i])} reviews</span>
             <span class="badge">${price}</span>
@@ -204,6 +205,18 @@ const STEAM_ART = [
 function steamArt(id, k) {
   for (let t = k; t < STEAM_ART.length; t++) { const u = STEAM_ART[t](id); if (u) return u; }
   return STEAM_ART.at(-1)(id);
+}
+
+// Steam rating line for a game card, added after user testing: a game can have
+// many reviews but still have mixed reviews.
+function ratingLine(i) {
+  const g = GAMES.raw;
+  if (!g.rating) return "";
+  const k = g.rating[i], s = g.score[i];
+  if (k < 0 && s < 0) return "";
+  const label = k >= 0 ? g.rating_labels[k] : "Rating";
+  const tone = s >= 70 ? "good" : s >= 40 ? "mixed" : "bad";
+  return `<div class="tile-rating ${tone}">${label}${s >= 0 ? ` · ${s}% positive` : ""}</div>`;
 }
 
 function escapeHtml(s) {

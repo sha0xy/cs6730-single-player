@@ -547,3 +547,9 @@ select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 #chart-card g.bin .mine { transition: stroke-width 0.1s; }
 #chart-card g.bin:hover .mine, #chart-card g.bin:focus-visible .mine { stroke: var(--ink); stroke-width: 3; }
 #chart-card g.bin:focus { outline: none; }
+
+/* Steam rating on each game card */
+.tile-rating { font-size: 12px; font-weight: 700; line-height: 1.3; }
+.tile-rating.good { color: #2e7d4f; }
+.tile-rating.mixed { color: #a8740b; }
+.tile-rating.bad { color: #b3392b; }
