@@ -54,15 +54,15 @@ function drawRace(sel) {
     .attr("transform", (_, i) => `translate(${zoneLeft + i * zoneW},0)`);
   zones.append("text").attr("class", "label").attr("x", zoneW / 2 - 8).attr("y", track.y + track.h + 24).attr("text-anchor", "middle")
     .style("font-weight", 600).text((b) => `${b} reviews`);
-  svg.append("text").attr("class", "axis-title").attr("x", zoneLeft + (track.x + track.w - zoneLeft) / 2).attr("y", track.y + track.h + 46)
+  svg.append("text").attr("class", "axis-title").attr("x", track.x + track.w / 2).attr("y", track.y + track.h + 46)
     .attr("text-anchor", "middle").text("How far a game gets = how many reviews it gets");
   // Every pile stacks up from the same baseline, so heights can be compared like bars.
   const baseY = track.y + track.h - 22;
   const pileTop = (i) => baseY - Math.ceil(d.per100[i] / perRow) * STEP;
   const counts = zones.append("g").attr("opacity", 0);
-  counts.append("rect").attr("x", zoneW / 2 - 8 - 34).attr("y", (_, i) => pileTop(i) - 30).attr("width", 68).attr("height", 22).attr("rx", 4)
+  counts.append("rect").attr("x", zoneW / 2 - 8 - 40).attr("y", (_, i) => pileTop(i) - 33).attr("width", 80).attr("height", 25).attr("rx", 4)
     .attr("fill", (_, i) => (i === 4 ? COLORS.orange : "#fff")).attr("stroke", COLORS.ink).attr("stroke-width", 2);
-  counts.append("text").attr("class", "value-label").attr("x", zoneW / 2 - 8).attr("y", (_, i) => pileTop(i) - 15).attr("text-anchor", "middle")
+  counts.append("text").attr("class", "value-label").attr("x", zoneW / 2 - 8).attr("y", (_, i) => pileTop(i) - 15.5).attr("text-anchor", "middle")
     .attr("fill", (_, i) => (i === 4 ? "#fff" : COLORS.ink)).style("fill", (_, i) => (i === 4 ? "#fff" : null))
     .text((_, i) => `${d.per100[i]} games`);
 
@@ -85,12 +85,31 @@ function drawRace(sel) {
 
   const fx = svg.append("g");
   const banner = svg.append("text").attr("class", "pixel-text").attr("text-anchor", "middle").attr("dominant-baseline", "middle")
-    .attr("x", track.x + track.w / 2 + 60).attr("y", midY).attr("fill", "#ffe7a3").attr("stroke", COLORS.ink).attr("stroke-width", 2)
+    .attr("x", track.x + track.w / 2).attr("y", midY).attr("fill", "#ffe7a3").attr("stroke", COLORS.ink).attr("stroke-width", 2)
     .attr("paint-order", "stroke").style("font-size", "56px").attr("opacity", 0);
 
   const card = document.querySelector(sel);
+  // The buttons sit on the track itself: a big Start in the middle before the
+  // race, then a small "Race again" in the corner once it is over.
+  const controls = card.querySelector(".controls");
+  if (controls) card.querySelector(".chart").appendChild(controls);
   const startBtn = card.querySelector('[data-action="start"]');
   const resetBtn = card.querySelector('[data-action="reset"]');
+  // Place a button over a point of the drawing (in drawing units). The drawing
+  // is centered inside the svg box, so work out its real size and offset.
+  const place = (btn, px, py) => {
+    const el = svg.node(), bw = el.clientWidth, bh = el.clientHeight;
+    const k = Math.min(bw / W, bh / H), ox = (bw - W * k) / 2;
+    btn.style.left = `${ox + px * k}px`;
+    btn.style.top = `${py * k}px`;
+  };
+  const placeButtons = () => {
+    place(startBtn, track.x + track.w / 2, midY);
+    place(resetBtn, gridX + (10 * STEP) / 2, midY);  // the empty starting grid
+  };
+  placeButtons();
+  window.addEventListener("resize", placeButtons);
+  new ResizeObserver(placeButtons).observe(svg.node());
   const takeaway = card.querySelector(".takeaway");
   takeaway.textContent = `Out of every 100 games, ${d.per100[0]} never leave the start with zero reviews, and only ${d.per100.at(-1)} cross the finish line at 1,000+ reviews.`;
   const wait = (ms) => new Promise((res) => setTimeout(res, ms));
@@ -110,6 +129,8 @@ function drawRace(sel) {
   async function run() {
     const my = ++token;
     startBtn.disabled = true;
+    startBtn.hidden = true;
+    resetBtn.hidden = true;
     tooltip.hide();
     if (!prefersReducedMotion && !(await countdown(my))) return;
     if (my !== token) return;
@@ -131,6 +152,7 @@ function drawRace(sel) {
     counts.transition().duration(motion(400)).delay((_, i) => motion(i * 120)).attr("opacity", 1);
     celebrate();
     takeaway.hidden = false;
+    resetBtn.hidden = false;
   }
 
   // Little pixel sparks at the finish line for the games that made it.
@@ -154,8 +176,10 @@ function drawRace(sel) {
     counts.interrupt().attr("opacity", 0);
     takeaway.hidden = true;
     startBtn.disabled = false;
+    startBtn.hidden = false;
+    resetBtn.hidden = true;
     withTooltip(rects, idleTip);
   }
   startBtn.addEventListener("click", run);
-  resetBtn.addEventListener("click", reset);
+  resetBtn.addEventListener("click", () => { reset(); startBtn.hidden = true; setTimeout(run, motion(550)); });
 }

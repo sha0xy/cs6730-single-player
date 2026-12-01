@@ -614,3 +614,13 @@ select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 .card-layout.built { grid-template-columns: 260px minmax(0, 1fr) minmax(320px, 460px); }
 .card-layout.built .card-results .chart { align-self: start; }
 .card-layout.built .card-results .chart svg { width: 100%; height: auto; max-height: calc(100vh - 330px); }
+
+/* Race buttons sit on the track */
+#chart-race .controls { position: absolute; inset: 0; margin: 0; display: block; pointer-events: none; }
+#chart-race .controls button { position: absolute; pointer-events: auto; transform: translate(-50%, -50%); }
+#chart-race .controls button[hidden] { display: none; }
+#chart-race .race-start { font-size: 14px; }  /* position set in chart-race.js */
+#chart-race .race-start:active { transform: translate(-50%, calc(-50% + 8px)); }
+
+#chart-race .race-again:active { transform: translate(-50%, calc(-50% + 4px)); }
+#chart-race .race-again { font-size: 13px; padding: 14px 18px; }
