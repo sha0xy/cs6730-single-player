@@ -168,40 +168,54 @@
     layer.appendChild(el);
   }
 
-  // ---- Level pages: the four story parts look like stages of an arcade game ----
+  // ---- Level pages: the four story parts are stages on a road ----
+  // A block rolls from the last stage's flag to this stage's flag. The credits
+  // page ends the run: the block rolls past flag 4 to the finish line.
   const levels = slides.filter((s) => s.classList.contains("level"));
-  // The runner is one of the story's game blocks with eyes, hopping to the next stage.
+  const stageNames = levels.map((s) => s.dataset.title);
   const HERO = ["01111110", "11111111", "11011011", "11011011", "11111111", "11111111", "11111111", "01111110"];
-  levels.forEach((s) => {
-    const n = +s.dataset.level;
+  const heroSvg = () => toSvg(HERO, "#257de0").replace(/<rect x="(2|5)" y="(2|3)"/g, '<rect fill="#fff" x="$1" y="$2"');
+  const road = (stations, from, to, finish) => `
+    <div class="road-track" style="--from:${from}%; --to:${to}%">
+      <div class="road"></div>
+      ${finish ? `<div class="road-finish" style="left:${finish}%"><span>Finish</span></div>` : ""}
+      ${stations.map((st) => `<div class="road-st ${st.state}" style="left:${st.x}%">
+        <div class="road-pole"></div><div class="road-flag">${st.n}</div><div class="road-lab">${st.name}</div></div>`).join("")}
+      <div class="road-block" aria-hidden="true">${heroSvg()}</div>
+      <i class="road-spark s1"></i><i class="road-spark s2"></i><i class="road-spark s3"></i>
+    </div>`;
+  const XS = [14, 38, 62, 86];
+  levels.forEach((s, i) => {
+    const n = i + 1;
     const screen = s.querySelector(".level-screen");
     const label = screen.querySelector(".part-label");
-    const name = label ? label.textContent : s.dataset.title;
     if (label) label.remove();
-    const head = document.createElement("div");
-    head.className = "level-head";
-    head.innerHTML = `<p class="level-num">Stage ${n}</p><h2 class="level-name">${name}</h2>`;
-    const map = document.createElement("div");
-    map.className = "level-map";
-    map.setAttribute("aria-label", `Stage ${n} of ${levels.length}`);
-    map.innerHTML = levels.map((_, i) => {
-      const state = i + 1 < n ? "done" : i + 1 === n ? "now" : "next";
-      return `<span class="lv ${state}" aria-hidden="true">${i + 1}</span>`;
-    }).join('<span class="lv-path" aria-hidden="true"></span>');
-    const ready = document.createElement("p");
-    ready.className = "level-ready";
-    ready.setAttribute("aria-hidden", "true");
-    ready.textContent = n === levels.length ? "Final stage" : "Ready?";
-    const runner = document.createElement("div");
-    runner.className = "level-runner";
-    runner.setAttribute("aria-hidden", "true");
-    runner.innerHTML = toSvg(HERO, "#6aa1e5");
-    const flash = document.createElement("div");
-    flash.className = "level-flash";
-    flash.setAttribute("aria-hidden", "true");
-    screen.prepend(head, map);
-    screen.append(ready, runner, flash);
+    const story = screen.querySelector(".story");
+    const stations = stageNames.map((name, k) => ({ n: k + 1, name, x: XS[k], state: k < i ? "done" : k === i ? "now" : "next" }));
+    const panel = document.createElement("div");
+    panel.className = "road-panel";
+    panel.setAttribute("aria-label", `Stage ${n} of ${levels.length}: ${stageNames[i]}`);
+    panel.innerHTML = `<div class="road-title"><span class="road-tag">Stage ${n} of ${levels.length}</span><h2 class="road-name">${stageNames[i]}</h2></div>`
+      + road(stations, (i === 0 ? 2 : XS[i - 1]) - 4, XS[i] - 4);
+    const dialog = document.createElement("div");
+    dialog.className = "road-dialog";
+    if (story) dialog.appendChild(story);
+    screen.replaceChildren(panel, dialog);
   });
+  // Credits: every flag is cleared and the block reaches the finish line.
+  const credits = document.querySelector("#s-credits");
+  if (credits) {
+    credits.classList.add("level");
+    const box = credits.querySelector(".intro-box");
+    const tag = box.querySelector(".part-label");
+    if (tag) tag.textContent = "All stages clear";
+    const XC = [10, 30, 50, 70];
+    const stations = stageNames.map((name, k) => ({ n: k + 1, name, x: XC[k], state: "done" }));
+    const wrap = document.createElement("div");
+    wrap.className = "road-end";
+    wrap.innerHTML = road(stations, XC[3] - 4, 88, 92);
+    box.insertBefore(wrap, box.querySelector("h2"));
+  }
 
   // ---- Title page: three pixel hearts and a typed question ----
   const lives = document.querySelector(".player-tag .lives");

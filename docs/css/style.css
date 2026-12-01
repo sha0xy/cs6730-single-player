@@ -554,81 +554,57 @@ select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 .tile-rating.mixed { color: #a8740b; }
 .tile-rating.bad { color: #b3392b; }
 
-/* ===== Level pages: each story part is a stage of an arcade game ===== */
-.level-screen {
-  position: relative;
-  overflow: hidden;
-  width: min(900px, 92vw);
-  padding: 34px 44px 70px;
-  background:
-    radial-gradient(circle at 50% 40%, rgba(37, 125, 224, 0.25), transparent 60%),
-    #0d1630;
-  border: 4px solid var(--ink);
-  border-radius: 18px;
-  box-shadow: inset 0 0 0 4px #24365e, 8px 8px 0 var(--ink);
-  text-align: center;
-  color: #e8f0ff;
-}
-/* CRT scan lines */
-.level-screen::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(to bottom, rgba(158, 194, 239, 0.07) 0 2px, transparent 2px 4px);
-}
-.level-num { font-family: var(--pixel); font-size: 15px; color: #ffd23f; letter-spacing: 0.15em; margin: 0 0 14px; text-transform: uppercase; }
-.level-name {
-  font-family: var(--pixel);
-  font-size: clamp(26px, 3.6vw, 44px);
-  line-height: 1.3;
-  margin: 0 0 22px;
-  color: #fff;
-  text-shadow: 4px 4px 0 var(--orange);
-  text-transform: uppercase;
-}
-.level-map { display: flex; align-items: center; justify-content: center; gap: 0; margin: 0 0 26px; }
-.level-map .lv {
-  width: 34px; height: 34px;
-  display: grid; place-items: center;
-  font-family: var(--pixel); font-size: 12px;
-  border: 3px solid #9ec2ef; border-radius: 4px;
-  color: #9ec2ef; background: transparent;
-}
-.level-map .lv.done { background: var(--orange); border-color: var(--orange); color: #fff; }
-.level-map .lv.now { background: #ffd23f; border-color: #ffd23f; color: var(--ink); }
-.level-map .lv-path { width: 34px; height: 0; border-top: 3px dashed #4a6aa5; }
-.level-screen .story { color: #e8f0ff; font-size: 13px; line-height: 2.1; max-width: 720px; margin: 0 auto; text-align: left; }
-.level-ready { font-family: var(--pixel); font-size: 13px; color: #ffd23f; margin: 26px 0 0; animation: blink 1s steps(2) infinite; text-transform: uppercase; }
-.level-runner { position: absolute; left: -40px; bottom: 16px; width: 28px; height: 28px; }
-.level-runner svg { width: 100%; height: 100%; display: block; }
-.level-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+/* ===== Level pages: stages on a road, in the same style as the other panels ===== */
+.level-screen { width: min(1040px, 92vw); }
+.road-panel { position: relative; background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--ink); padding: 22px 28px 26px; margin-bottom: 22px; }
+.road-title { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+.road-tag { font-family: var(--pixel); font-size: 11px; text-transform: uppercase; color: #fff; background: var(--orange); border: 2px solid var(--ink); border-radius: 4px; padding: 6px 9px; }
+.road-name { font-family: var(--pixel); font-size: clamp(22px, 2.6vw, 32px); line-height: 1.3; margin: 0; color: var(--accent); text-shadow: 3px 3px 0 #ffd2bd; text-transform: uppercase; }
+.road-dialog { background: #fff; border: 4px solid var(--ink); border-radius: 6px; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 6px var(--accent), 6px 6px 0 var(--ink); padding: 18px 24px; }
+.road-dialog .story { font-size: 13px; }
 
-/* Old arcade style level start: screen flash, stage number slides in with
-   choppy steps, name drops and bounces, the current stage blinks, a little
-   pixel hero runs across the bottom. */
-.level.play .level-flash { animation: lv-flash 0.45s steps(3) 1; }
-.level.play .level-num { animation: lv-slide 0.6s steps(8) both; }
-.level.play .level-name { animation: lv-drop 0.7s steps(10) 0.2s both; }
-.level.play .level-map .lv.now { animation: lv-blink 0.25s steps(2) 0.8s 6; }
-.level.play .level-runner { animation: lv-run 3.2s steps(40) 0.6s both; }
-.level.play .level-runner svg { animation: lv-hop 0.32s steps(2) 0.6s 10; }
-@keyframes lv-flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
-@keyframes lv-slide { from { transform: translateX(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes lv-drop {
-  0% { transform: translateY(-140px); opacity: 0; }
-  60% { transform: translateY(10px); opacity: 1; }
-  80% { transform: translateY(-6px); }
-  100% { transform: none; opacity: 1; }
-}
-@keyframes lv-blink { 50% { opacity: 0.2; } }
-@keyframes lv-run { from { left: -40px; } to { left: calc(100% + 40px); } }
-@keyframes lv-hop { 50% { transform: translateY(-8px); } }
+.road-track { position: relative; height: 150px; }
+.road { position: absolute; left: 0; right: 0; bottom: 22px; height: 34px; background: #3b4150; border: 3px solid var(--ink); border-radius: 10px; }
+.road::after { content: ""; position: absolute; left: 12px; right: 12px; top: 13px; border-top: 3px dashed rgba(255, 255, 255, 0.4); }
+.road-st { position: absolute; bottom: 56px; transform: translateX(-50%); }
+.road-pole { width: 4px; height: 50px; background: var(--ink); margin: 0 auto; }
+.road-flag { position: absolute; top: 0; left: 2px; width: 42px; height: 28px; display: grid; place-items: center; font-family: var(--pixel); font-size: 12px; border: 3px solid var(--ink); border-radius: 3px; background: #fff; color: var(--ink); }
+.road-st.done .road-flag { background: var(--orange); color: #fff; }
+.road-st.now .road-flag { background: #ffd23f; }
+.road-lab { position: absolute; top: 112px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--pixel); font-size: 9px; color: var(--ink-2); text-transform: uppercase; }
+.road-st.now .road-lab { color: var(--orange); }
+.road-finish { position: absolute; bottom: 22px; width: 18px; height: 84px; transform: translateX(-50%);
+  background: conic-gradient(#111 25%, #fff 0 50%, #111 0 75%, #fff 0) 0 0 / 9px 9px; border: 2px solid var(--ink); }
+.road-finish span { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-family: var(--pixel); font-size: 10px; color: var(--orange); text-transform: uppercase; }
+.road-block { position: absolute; bottom: 56px; left: var(--to); width: 38px; height: 38px; margin-left: -19px; }
+.road-block svg { width: 100%; height: 100%; display: block; }
+.road-spark { position: absolute; width: 8px; height: 8px; bottom: 76px; left: var(--to); opacity: 0; background: #ffd23f; }
+.road-spark.s2 { background: var(--orange); }
+
+/* The run plays each time the page comes on screen: roll, land, sparks, flag pops. */
+.level.play .road-block { animation: road-roll 1.3s steps(14) 0.2s both, road-land 0.3s steps(3) 1.5s; }
+.level.play .road-st.now .road-flag { animation: road-pop 0.35s steps(4) 1.5s both; }
+.level.play .road-spark.s1 { animation: road-sp1 0.6s steps(5) 1.5s both; }
+.level.play .road-spark.s2 { animation: road-sp2 0.6s steps(5) 1.5s both; }
+.level.play .road-spark.s3 { animation: road-sp3 0.6s steps(5) 1.5s both; }
+.level.play .road-tag { animation: road-slide 0.5s steps(6) both; }
+.level.play .road-name { animation: road-slide 0.6s steps(8) 0.1s both; }
+@keyframes road-roll { from { left: var(--from); transform: rotate(0deg); } to { left: var(--to); transform: rotate(360deg); } }
+@keyframes road-land { 50% { transform: translateY(-10px); } }
+@keyframes road-pop { 50% { transform: scale(1.45); } }
+@keyframes road-sp1 { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(-30px, -34px); } }
+@keyframes road-sp2 { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(0, -46px); } }
+@keyframes road-sp3 { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(30px, -34px); } }
+@keyframes road-slide { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .level.play .level-flash, .level.play .level-num, .level.play .level-name,
-  .level.play .level-map .lv.now, .level.play .level-runner, .level.play .level-runner svg, .level-ready { animation: none; }
-  .level-runner { display: none; }
+  .level.play .road-block, .level.play .road-st.now .road-flag, .level.play .road-spark,
+  .level.play .road-tag, .level.play .road-name { animation: none; }
 }
+
+/* Credits: the same road, finished */
+.road-end { margin: 18px 0 30px; }
+.road-end .road-track { height: 140px; }
+.credits .intro-box { width: min(900px, 92vw); max-width: none; }
 
 /* Chart-only pages now that their text moved to the level pages */
 .slide.chart-only { padding-top: 36px; }
