@@ -49,10 +49,10 @@ function drawFunnel(sel) {
   const startKnob = m.append("g").attr("class", "start-knob").style("cursor", "pointer")
     .attr("role", "button").attr("tabindex", 0).attr("aria-label", "Start");
   startKnob.append("circle").attr("cx", cab.x + 185).attr("cy", cp + 28).attr("r", 10).attr("fill", COLORS.orange).attr("stroke", COLORS.ink).attr("stroke-width", 2);
-  m.append("text").attr("class", "pixel-text").attr("x", cab.x + 185).attr("y", cp + 50).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "7px").text("START");
+  m.append("text").attr("class", "pixel-text").attr("x", cab.x + 185).attr("y", cp + 52).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "10px").text("START");
   m.append("rect").attr("x", cab.x + cab.w - 150).attr("y", cp + 16).attr("width", 70).attr("height", 22).attr("rx", 4).attr("fill", "#111").attr("stroke", "#556").attr("stroke-width", 2);
   m.append("rect").attr("x", cab.x + cab.w - 118).attr("y", cp + 20).attr("width", 6).attr("height", 14).attr("fill", "#e0412f");
-  m.append("text").attr("class", "pixel-text").attr("x", cab.x + cab.w - 115).attr("y", cp + 50).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "7px").text("INSERT COIN");
+  m.append("text").attr("class", "pixel-text").attr("x", cab.x + cab.w - 115).attr("y", cp + 50).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "10px").text("INSERT COIN");
 
   const pressStart = svg.append("text").attr("class", "pixel-text press-start").attr("x", blocksX + (cols * (blk + gap)) / 2)
     .attr("y", (platY(1) + platY(2)) / 2 + 8).attr("text-anchor", "middle").attr("fill", "#ffe7a3").style("font-size", "18px")
@@ -74,7 +74,7 @@ function drawFunnel(sel) {
   function compute() {
     const f = GAMES.readSelects(root);
     let idx = d3.range(GAMES.n);
-    const rows = [{ key: "all", value: "Jan 2024 to Nov 2026", idx }];
+    const rows = [{ key: "all", value: "2024 to 2026", idx }];
     for (const kind of steps.slice(1)) {
       const t = GAMES.test(kind, f[kind]);
       if (t) idx = idx.filter(t);
@@ -88,13 +88,13 @@ function drawFunnel(sel) {
     rows.forEach((r, i) => {
       const g = levelsG.append("g");
       g.append("text").attr("class", "pixel-text").attr("x", scr.x + 12).attr("y", levelTop(i) + 18)
-        .attr("fill", "#ffe7a3").style("font-size", "9px").text(`LV ${i + 1}`);
-      g.append("text").attr("x", scr.x + 12).attr("y", levelTop(i) + 34).attr("fill", "#fff")
-        .style("font-size", "12px").style("font-weight", 700).text(names[r.key]);
-      g.append("text").attr("x", scr.x + 12).attr("y", levelTop(i) + 49).attr("fill", "#9ec2ef")
-        .style("font-size", "11px").text(r.value);
-      g.append("text").attr("class", "count").attr("x", scr.x + 12).attr("y", levelTop(i) + 64).attr("fill", "#fff")
-        .style("font-size", "11px").style("font-weight", 700).text(i === 0 ? `${fmt.int(r.idx.length)} games` : "? games");
+        .attr("fill", "#ffe7a3").style("font-size", "11px").text(`LV ${i + 1}`);
+      g.append("text").attr("x", scr.x + 12).attr("y", levelTop(i) + 35).attr("fill", "#fff")
+        .style("font-size", "15px").style("font-weight", 700).text(names[r.key]);
+      g.append("text").attr("x", scr.x + 12).attr("y", levelTop(i) + 51).attr("fill", "#9ec2ef")
+        .style("font-size", "13px").text(r.value);
+      g.append("text").attr("class", "count").attr("x", scr.x + 12).attr("y", levelTop(i) + 66).attr("fill", "#fff")
+        .style("font-size", "13px").style("font-weight", 700).text(i === 0 ? `${fmt.int(r.idx.length)} games` : "? games");
       // Platform with little pixel ends
       g.append("rect").attr("x", blocksX - 6).attr("y", platY(i)).attr("width", cols * (blk + gap) + 10).attr("height", 4)
         .attr("fill", i === rows.length - 1 ? COLORS.orange : "#3a7fd6");

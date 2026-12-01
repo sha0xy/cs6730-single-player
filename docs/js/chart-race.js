@@ -56,7 +56,9 @@ function drawRace(sel) {
     .style("font-weight", 600).text((b) => `${b} reviews`);
   svg.append("text").attr("class", "axis-title").attr("x", zoneLeft + (track.x + track.w - zoneLeft) / 2).attr("y", track.y + track.h + 46)
     .attr("text-anchor", "middle").text("How far a game gets = how many reviews it gets");
-  const pileTop = (i) => midY - (Math.ceil(d.per100[i] / perRow) * STEP) / 2;
+  // Every pile stacks up from the same baseline, so heights can be compared like bars.
+  const baseY = track.y + track.h - 22;
+  const pileTop = (i) => baseY - Math.ceil(d.per100[i] / perRow) * STEP;
   const counts = zones.append("g").attr("opacity", 0);
   counts.append("rect").attr("x", zoneW / 2 - 8 - 34).attr("y", (_, i) => pileTop(i) - 30).attr("width", 68).attr("height", 22).attr("rx", 4)
     .attr("fill", (_, i) => (i === 4 ? COLORS.orange : "#fff")).attr("stroke", COLORS.ink).attr("stroke-width", 2);
@@ -72,7 +74,7 @@ function drawRace(sel) {
     b.sy = gridY + Math.floor(i / 10) * STEP;
     const left = zoneLeft + b.bin * zoneW + zoneW / 2 - 8 - (perRow * STEP) / 2;
     b.ex = left + (b.k % perRow) * STEP;
-    b.ey = pileTop(b.bin) + Math.floor(b.k / perRow) * STEP;
+    b.ey = baseY - (Math.floor(b.k / perRow) + 1) * STEP;
   });
   const rects = svg.append("g").selectAll("rect").data(blocks).join("rect")
     .attr("width", B).attr("height", B).attr("rx", 3)

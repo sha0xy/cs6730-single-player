@@ -279,14 +279,14 @@ select {
 .btn:disabled { opacity: 0.5; cursor: default; }
 
 /* ---------- Axes and marks ---------- */
-.axis text { fill: var(--ink-2); font-size: 12px; }
+.axis text { fill: var(--ink-2); font-size: 13px; }
 .axis path, .axis line { stroke: #ccc; }
 .grid line { stroke: var(--line); }
 .grid path { display: none; }
-.axis-title { fill: var(--ink-2); font-size: 12px; }
-.label { fill: var(--ink); font-size: 12px; }
-.label-muted { fill: var(--ink-2); font-size: 12px; }
-.value-label { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.axis-title { fill: var(--ink-2); font-size: 14px; }
+.label { fill: var(--ink); font-size: 14px; }
+.label-muted { fill: var(--ink-2); font-size: 13px; }
+.value-label { fill: var(--ink); font-size: 14px; font-weight: 600; }
 
 /* ---------- Tooltip ---------- */
 .tooltip {
@@ -379,7 +379,7 @@ select {
 .slide.wide { gap: 18px; padding-top: 40px; }
 .slide.wide .slide-text h2 { margin: 8px 0 8px; }
 .slide.wide .slide-text .placeholder { margin: 0; }
-#chart-funnel .chart svg { max-height: calc(100vh - 330px); }
+#chart-funnel .chart svg { max-height: calc(100vh - 250px); }
 #chart-race .chart svg { max-height: 56vh; }
 #chart-card .card-results .chart svg { max-height: calc(100vh - 340px); }
 #chart-card .game-list { margin-bottom: 14px; }
@@ -530,7 +530,7 @@ select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 
 /* Chart box hugs the chart; spare width goes to the top games */
 .card-layout.built { grid-template-columns: 260px auto minmax(320px, 1fr); }
-.card-layout.built .card-results .chart svg { height: min(calc(100vh - 360px), 470px); width: auto; max-width: 100%; max-height: none; }
+.card-layout.built .card-results .chart svg { height: min(calc(100vh - 290px), 560px); width: auto; max-width: 100%; max-height: none; }
 .card-layout.built .card-results .chart { justify-self: start; }
 .card-layout.built { grid-template-columns: 260px auto minmax(320px, 460px); justify-content: space-between; }
 
@@ -542,3 +542,8 @@ select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 .tri-up { border-width: 0 0.4em 0.65em 0.4em; border-color: transparent transparent currentColor transparent; }
 .arcade-btn span, .btn, .next-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.7em; }
 .btn .tri-right { position: relative; top: -0.12em; }
+
+/* Card bars show they can be clicked: outline on hover and keyboard focus */
+#chart-card g.bin .mine { transition: stroke-width 0.1s; }
+#chart-card g.bin:hover .mine, #chart-card g.bin:focus-visible .mine { stroke: var(--ink); stroke-width: 3; }
+#chart-card g.bin:focus { outline: none; }

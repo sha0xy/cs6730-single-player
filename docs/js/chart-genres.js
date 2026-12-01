@@ -36,20 +36,35 @@ function drawGenres(sel) {
   corner.append("text").attr("x", m.left + 8).attr("y", H - m.bottom - 10).text("Niche, little attention");
   corner.append("text").attr("x", W - m.right - 8).attr("y", H - m.bottom - 10).attr("text-anchor", "end").text("Crowded, little attention");
 
+  // Highlight the key findings, added after user testing: the most crowded genre,
+  // the genre with the most attention per game, and the most overlooked crowded genre.
+  const crowded = d3.greatest(data, (d) => d.games);
+  const attention = d3.greatest(data, (d) => d.median);
+  const overlooked = d3.least(data.filter((d) => d.games >= xMid), (d) => d.median);
+  const callout = new Map([[crowded, "Most crowded"], [attention, "Most attention per game"], [overlooked, "Most overlooked"]]);
+
   const dots = svg.append("g").selectAll("circle").data(data).join("circle")
     .attr("cx", (d) => x(d.games)).attr("cy", (d) => y(d.median)).attr("r", 0)
-    .attr("fill", COLORS.blue).attr("stroke", "#fff").attr("stroke-width", 2);
+    .attr("fill", (d) => (callout.has(d) ? COLORS.orange : COLORS.blue)).attr("stroke", "#fff").attr("stroke-width", 2);
   withTooltip(dots, (d) => `<strong>${d.genre}</strong>${fmt.int(d.games)} games<br>Median ${fmt.num(d.median)} reviews per game`);
 
   // Labels, nudged to avoid the tightest overlaps.
-  const nudge = { RPG: [-8, -9, "end"], Strategy: [8, 14, "start"], Action: [-8, 14, "end"], Adventure: [8, -9, "start"] };
+  const nudge = { Indie: [-12, -10, "end"], RPG: [-8, -9, "end"], Strategy: [8, 14, "start"], Action: [-8, 14, "end"], Adventure: [8, -9, "start"] };
   svg.append("g").selectAll("text").data(data).join("text").attr("class", "label")
     .attr("x", (d) => x(d.games) + (nudge[d.genre]?.[0] ?? 8))
     .attr("y", (d) => y(d.median) + (nudge[d.genre]?.[1] ?? -8))
     .attr("text-anchor", (d) => nudge[d.genre]?.[2] ?? "start")
+    .style("font-weight", (d) => (callout.has(d) ? 700 : null))
     .text((d) => d.genre);
+  // Callout tags under the highlighted genres
+  svg.append("g").selectAll("text").data([...callout.keys()]).join("text").attr("class", "pixel-text")
+    .attr("x", (d) => x(d.games) + (nudge[d.genre]?.[0] ?? 8))
+    .attr("y", (d) => y(d.median) + (nudge[d.genre]?.[1] ?? -8) + 16)
+    .attr("text-anchor", (d) => nudge[d.genre]?.[2] ?? "start")
+    .attr("fill", COLORS.orange).style("font-size", "10px")
+    .text((d) => callout.get(d));
 
   onFirstView(document.querySelector(sel), () => {
-    dots.transition().duration(motion(600)).delay((d, i) => motion(i * 30)).attr("r", 7);
+    dots.transition().duration(motion(600)).delay((d, i) => motion(i * 30)).attr("r", (d) => (callout.has(d) ? 9 : 7));
   });
 }
