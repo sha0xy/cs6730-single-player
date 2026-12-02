@@ -11,7 +11,7 @@ Attention is measured by the number of user reviews.
 | What | Link |
 | --- | --- |
 | Project website | https://sha0xy.github.io/cs6730-single-player/ |
-| Screencast video | https://drive.google.com/file/d/1sW8BY2T5ZwMvFlB2C12uCHL7DXjepEfH/view?usp=sharing |
+| Screencast video | https://drive.google.com/file/d/18bbC28UtO8qwePf5fSFOd7RxhdDj6uVl/view?usp=sharing |
 | Code repository | https://github.com/sha0xy/cs6730-single-player |
 
 ## Running it
