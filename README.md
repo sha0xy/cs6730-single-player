@@ -13,6 +13,7 @@ Attention is measured by the number of user reviews.
 | Project website | https://sha0xy.github.io/cs6730-single-player/ |
 | Screencast video | https://drive.google.com/file/d/18bbC28UtO8qwePf5fSFOd7RxhdDj6uVl/view?usp=sharing |
 | Code repository | https://github.com/sha0xy/cs6730-single-player |
+| Process book | [process_book/CS6730_SinglePlayer_ProcessBook.pdf](process_book/CS6730_SinglePlayer_ProcessBook.pdf) |
 
 ## Running it
 
