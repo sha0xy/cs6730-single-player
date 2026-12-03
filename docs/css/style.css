@@ -656,3 +656,37 @@ select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 .card-layout.built .game-card,
 .card-layout.built .top-games { align-self: stretch; }
 .card-layout.built .card-results .chart { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+
+/* ===== Phones and upright tablets (body.narrow is set in slides.js) =====
+   Pages stack and scroll like a normal site instead of one page per screen. */
+html:has(body.narrow) { scroll-snap-type: none; }
+body.narrow .slide { min-height: auto; padding: 48px 14px 40px; scroll-snap-align: none; grid-template-columns: 1fr; }
+body.narrow .slide.intro, body.narrow .slide.level { min-height: 100svh; }
+body.narrow .next-btn { display: none; }
+body.narrow .dots { display: none; }
+body.narrow .slide-panel, body.narrow .slide-text, body.narrow .level-screen { width: 100%; max-width: 100%; min-width: 0; }
+body.narrow .chart svg { max-height: none !important; width: 100%; height: auto; }
+/* Game card: card, then chart, then top games */
+body.narrow .card-layout.built { grid-template-columns: 1fr; justify-content: stretch; }
+body.narrow .card-layout.built .game-card,
+body.narrow .card-layout.built .card-results .chart,
+body.narrow .card-layout.built .top-games { grid-column: 1; grid-row: auto; justify-self: stretch; }
+body.narrow .card-layout.built .card-results .chart svg { width: 100%; height: auto; max-height: none; }
+body.narrow .card-layout.setup .game-card { width: min(340px, 100%); }
+body.narrow { overflow-x: hidden; }
+body.narrow .slide.split .slide-text.reveal, body.narrow .slide.split .slide-panel.reveal { transform: translateY(28px); }
+body.narrow .slide.split.seen .reveal { transform: none; }
+/* Medium screens: keep the card, chart and top games side by side */
+@media (max-width: 1100px) {
+  body:not(.narrow) .card-layout.built { grid-template-columns: 220px minmax(0, 1fr) minmax(250px, 330px); gap: 16px; }
+  body:not(.narrow) .card-layout.built .top-games { grid-column: 3; grid-row: 1; }
+}
+/* Phones: small fixes */
+body.narrow .subtitle { white-space: normal; }
+body.narrow .road-st:not(.now) .road-lab { display: none; }
+body.narrow #chart-race .race-start { font-size: 10px; }
+body.narrow #chart-race .race-start span { padding: 10px 14px; white-space: nowrap; }
+body.narrow #chart-race .race-again { font-size: 10px; padding: 8px 10px; }
+body.narrow .card-layout.built .game-card { grid-row: 1; }
+body.narrow .card-layout.built .card-results .chart { grid-row: 2; }
+body.narrow .card-layout.built .top-games { grid-row: 3; }

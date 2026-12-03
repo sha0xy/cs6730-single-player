@@ -114,17 +114,28 @@
   });
 
   // ---- Fit every page in the window ----
-  // If a page is taller than the window, shrink its content evenly until it
-  // fits, so each page always fills exactly one screen.
+  // Big screens: grow each page so it fills the window.
+  // Short screens: shrink each page evenly until it fits in one screen.
+  // Phones and upright tablets: no zoom. Pages stack and scroll like a normal site.
+  const BASE_W = 1440, BASE_H = 860;
+  function isNarrow() { return window.innerWidth < 900 || window.innerWidth < window.innerHeight * 0.8; }
   function fit() {
+    const narrow = isNarrow();
+    document.body.classList.toggle("narrow", narrow);
+    const grow = narrow ? 1 : Math.max(1, Math.min(1.6, window.innerWidth / BASE_W, window.innerHeight / BASE_H));
     slides.forEach((s) => {
       const parts = s.querySelectorAll(":scope > .slide-text, :scope > .slide-panel, :scope > .intro-box, :scope > .hero-box, :scope > .level-screen");
       parts.forEach((p) => { p.style.zoom = ""; });
-      let z = 1;
+      if (narrow) return;
+      let z = grow;
+      if (z !== 1) parts.forEach((p) => { p.style.zoom = z; });
       for (let k = 0; k < 4; k++) {
         const ratio = window.innerHeight / s.scrollHeight;
-        if (ratio >= 0.995) break;
-        z = Math.max(0.55, z * ratio * 0.99);
+        const wide = Math.max(...Array.from(parts, (p) => p.getBoundingClientRect().right));
+        const ratioW = (window.innerWidth - 24) / Math.max(1, wide);
+        const r = Math.min(ratio, ratioW);
+        if (r >= 0.995) break;
+        z = Math.max(0.55, z * r * 0.99);
         parts.forEach((p) => { p.style.zoom = z; });
       }
     });
