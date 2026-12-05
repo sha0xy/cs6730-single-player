@@ -5,6 +5,7 @@ const charts = [
   ["#chart-genres", drawGenres],
   ["#chart-price", drawPrice],
   ["#chart-tags", drawTags],
+  ["#chart-upset", drawUpset],
   ["#chart-ai", drawAi],
   ["#chart-funnel", drawFunnel],
   ["#chart-card", drawCard],

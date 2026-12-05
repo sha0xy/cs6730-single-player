@@ -142,6 +142,24 @@ write("tags.json", {
              for t, v in lift.items()],
 })
 
+# Tag combos (UpSet plot): exact combinations of the six standout tags that
+# the most top 1% games have, in the top 1% vs all tagged games.
+SETS = [t for t, _ in sorted(((t, in_top[t]) for t in lift.index), key=lambda x: -x[1])[:6]]
+def combo(ts):
+    have = set(ts)
+    return tuple(t for t in SETS if t in have)
+all_combo = tagged.tags.map(split_names).map(combo)
+top_combo = all_combo[topg.index]
+top_counts = top_combo[top_combo.map(len) > 0].value_counts().head(12)
+all_counts = all_combo.value_counts()
+write("upset.json", {
+    "sets": SETS, "top_games": int(len(topg)), "all_games": int(len(tagged)),
+    "sizes": [{"tag": t, "pct_top": round(float(in_top[t] * 100), 1), "pct_all": round(float(in_all[t] * 100), 1)} for t in SETS],
+    "combos": [{"tags": list(k), "top": int(n), "all": int(all_counts[k]),
+                "pct_top": round(n / len(topg) * 100, 1), "pct_all": round(all_counts[k] / len(tagged) * 100, 2)}
+               for k, n in top_counts.items()],
+})
+
 # Sketch 8: AI disclosure over time and reviews by year
 ai["month"] = ai.release_date.dt.to_period("M").astype(str)
 m = ai.groupby("month").agg(share=("has_ai_disclosure", "mean"), games=("app_id", "size"))
